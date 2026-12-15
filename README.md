@@ -31,9 +31,11 @@ A free, lightweight, open-source web arena to compare and blind-test AI models s
 
 ## Quick Start
 
-### Option 1 — Static Web (GitHub Pages / Cloudflare Pages)
+### Option 1 — Use Online (GitHub Pages)
 
-No build step required. Just publish the repository root (`index.html` + `assets/`) to GitHub Pages or Cloudflare Pages.
+Try it directly in your browser — no install, no build step:
+
+👉 **https://houcembot.github.io/model-arena/**
 
 1. Open the page.
 2. Try **Demo Mode** right away, or click **Demo Mode → Use My OpenRouter Key** and paste a free key from [openrouter.ai/keys](https://openrouter.ai/keys).
@@ -43,7 +45,7 @@ No build step required. Just publish the repository root (`index.html` + `assets
 Requires Python 3.9+ (stdlib only, zero `pip install`):
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Houcembot/model-arena.git
 cd model-arena
 python3 model_arena_web.py
 # or: ./start.sh
