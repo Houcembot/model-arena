@@ -1,5 +1,5 @@
 /* Model Arena — Retro Pixel-Art Charte AI Kitchen (Press Start 2P + VT323)
-   Little sibling of AI Kitchen (kitchen.voxel3ds.com) · Voxel Studio */
+   Clean, uncluttered layout: prompt first, settings collapsed in drawers. */
 
 @font-face {
   font-family: "Press Start 2P";
@@ -34,8 +34,6 @@
   --go: #f59e0b;
   --go-hover: #ffb52e;
   --go-ink: #1a0f06;
-  --paper: #fff6e0;
-  --paper-ink: #1a0f06;
   --shade: #000000;
 
   --ok: #78e08f;
@@ -50,7 +48,6 @@
   --btn-h: 36px;
 }
 
-/* Optional retro Paper mode (light parchment variant, same pixel borders & hard shadows) */
 [data-theme="light"] {
   color-scheme: light;
   --bg: #f3e6c8;
@@ -100,10 +97,8 @@ body {
   overflow-x: clip;
 }
 
-/* Subtle retro CRT / pixel grid background texture */
 body {
-  background-image:
-    radial-gradient(rgba(181, 101, 29, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(181, 101, 29, 0.08) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
@@ -130,7 +125,7 @@ textarea {
   display: none !important;
 }
 
-/* ---------- Topbar (aligned with AI Kitchen landing header) ---------- */
+/* ---------- Topbar ---------- */
 .topbar {
   position: sticky;
   top: 0;
@@ -141,7 +136,7 @@ textarea {
 }
 
 .topbar-inner {
-  max-width: 1200px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 10px max(3vw, 16px);
   display: flex;
@@ -161,7 +156,6 @@ textarea {
 
 .brand:hover {
   text-decoration: none;
-  color: var(--bright);
 }
 
 .brand-mark {
@@ -182,20 +176,13 @@ textarea {
 .brand-title {
   font-family: var(--font-display);
   font-size: 13px;
-  letter-spacing: 0.02em;
   color: var(--go);
-  white-space: nowrap;
-}
-
-.brand-sub {
-  font-size: 17px;
-  color: var(--muted);
   white-space: nowrap;
 }
 
 .mode-switch {
   display: inline-flex;
-  gap: 6px;
+  gap: 4px;
   background: var(--deep);
   border: 2px solid var(--line-soft);
   padding: 3px;
@@ -205,7 +192,7 @@ textarea {
   border: 2px solid transparent;
   background: transparent;
   color: var(--muted);
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 12px;
   font-size: 19px;
   line-height: 1;
@@ -231,7 +218,7 @@ textarea {
   flex-wrap: wrap;
 }
 
-/* Unified AI Kitchen retro buttons */
+/* Unified Retro Buttons */
 .btn,
 .pill-btn,
 .kitchen-link,
@@ -346,9 +333,9 @@ textarea {
 main {
   flex: 1;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 20px max(3vw, 16px) 44px;
+  padding: 26px max(3vw, 16px) 48px;
 }
 
 /* ---------- Key Drawer ---------- */
@@ -357,7 +344,7 @@ main {
   border: 2px solid var(--go);
   box-shadow: 6px 6px 0 var(--shade);
   padding: 16px 18px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .key-drawer-grid {
@@ -378,7 +365,6 @@ main {
 .key-drawer p {
   margin: 0;
   font-size: 19px;
-  color: var(--ink);
 }
 
 .key-form {
@@ -413,104 +399,162 @@ main {
   flex-wrap: wrap;
 }
 
-/* ---------- Hero ---------- */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.8fr);
-  gap: 20px;
-  align-items: center;
-  background: var(--panel);
-  border: 2px solid var(--line);
-  box-shadow: 6px 6px 0 var(--shade);
-  padding: 20px 22px;
-  margin-bottom: 16px;
+/* ---------- Minimal Intro ---------- */
+.intro {
+  margin-bottom: 18px;
 }
 
-.hero-kicker {
+.intro h1 {
+  margin: 0 0 8px;
   font-family: var(--font-display);
-  font-size: 10px;
-  line-height: 1.6;
-  text-transform: uppercase;
-  color: var(--go);
-  margin-bottom: 10px;
-}
-
-.hero h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(16px, 2.3vw, 24px);
+  font-size: clamp(16px, 2.3vw, 23px);
   font-weight: 400;
   line-height: 1.48;
   color: var(--bright);
 }
 
-.hero-desc {
-  margin: 12px 0 0;
+.intro-sub {
+  margin: 0;
   font-size: 21px;
-  color: var(--ink);
-  max-width: 60ch;
-}
-
-.hero-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-left: 2px solid var(--line-soft);
-  padding-left: 18px;
-}
-
-.meta-stat {
-  font-size: 19px;
   color: var(--muted);
 }
 
-.meta-stat strong {
+.demo-inline {
+  color: var(--ink);
+}
+
+.inline-link {
+  border: none;
+  background: transparent;
+  padding: 0;
   color: var(--go);
-  font-weight: 400;
+  font-size: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
-/* ---------- Demo Banner ---------- */
-.demo-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
-  background: var(--deep);
-  border: 2px solid var(--go);
-  box-shadow: 4px 4px 0 var(--shade);
-  margin-bottom: 16px;
-  font-size: 19px;
+.inline-link:hover {
+  color: var(--bright);
 }
 
-.demo-banner strong {
-  color: var(--go);
-  font-weight: 400;
-}
-
-.demo-banner-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* ---------- Lineup Bar ---------- */
-.lineup-section {
+/* ---------- Prompt Composer ---------- */
+.composer {
   background: var(--panel);
-  border: 2px solid var(--line-soft);
-  box-shadow: 4px 4px 0 var(--shade);
-  padding: 14px 16px;
-  margin-bottom: 16px;
+  border: 2px solid var(--line);
+  box-shadow: 6px 6px 0 var(--shade);
+  padding: 14px;
+  margin-bottom: 12px;
 }
 
-.lineup-header {
+.composer:focus-within {
+  border-color: var(--go);
+}
+
+.composer textarea {
+  width: 100%;
+  border: 2px solid var(--line-soft);
+  background: var(--deep);
+  color: var(--bright);
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 74px;
+  max-height: 240px;
+  font-size: 22px;
+  line-height: 1.35;
+  outline: none;
+}
+
+.composer textarea:focus {
+  border-color: var(--go);
+}
+
+.composer-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-top: 10px;
+}
+
+.composer-left,
+.composer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 19px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-label input {
+  accent-color: var(--go);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* ---------- Compact Lineup Strip + Collapsible Drawer ---------- */
+.lineup-strip {
+  margin-bottom: 22px;
+}
+
+.lineup-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: var(--deep);
+  border: 2px solid var(--line-soft);
+}
+
+.lineup-summary-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 19px;
+}
+
+.summary-kicker {
+  color: var(--muted);
+}
+
+.summary-value {
+  color: var(--bright);
+}
+
+.summary-catalog {
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.lineup-drawer {
+  margin-top: 8px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  box-shadow: 5px 5px 0 var(--shade);
+  padding: 14px;
+}
+
+.lineup-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
 }
 
 .section-label {
@@ -555,17 +599,18 @@ main {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  margin-bottom: 12px;
 }
 
 .model-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 8px;
+  padding: 3px 8px;
   border: 2px solid var(--line);
   background: var(--deep);
   box-shadow: 2px 2px 0 var(--shade);
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .model-pill.paused {
@@ -575,7 +620,7 @@ main {
 
 .model-pill-name {
   color: var(--bright);
-  max-width: 190px;
+  max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -583,7 +628,7 @@ main {
 
 .model-pill-price {
   font-family: var(--font-code);
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -596,13 +641,13 @@ main {
   border: 1px solid var(--line-soft);
   background: var(--btn);
   color: var(--ink);
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   padding: 0;
 }
 
@@ -621,12 +666,9 @@ main {
   cursor: not-allowed;
 }
 
-/* ---------- Model Picker ---------- */
 .picker-panel {
-  margin-top: 12px;
-  background: var(--deep);
-  border: 2px solid var(--line);
-  padding: 12px;
+  border-top: 2px solid var(--line-soft);
+  padding-top: 12px;
 }
 
 .picker-controls {
@@ -643,7 +685,7 @@ main {
   min-height: 34px;
   padding: 0 10px;
   border: 2px solid var(--line);
-  background: var(--panel);
+  background: var(--deep);
   color: var(--bright);
   font-size: 19px;
   outline: none;
@@ -655,9 +697,9 @@ main {
 
 .picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
   gap: 6px;
-  max-height: 260px;
+  max-height: 240px;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -669,7 +711,7 @@ main {
   gap: 8px;
   padding: 6px 10px;
   border: 2px solid var(--line-soft);
-  background: var(--panel);
+  background: var(--deep);
   cursor: pointer;
   text-align: left;
 }
@@ -717,83 +759,18 @@ main {
   font-weight: 700;
 }
 
-/* ---------- Prompt Composer ---------- */
-.composer {
-  background: var(--panel);
-  border: 2px solid var(--line);
-  box-shadow: 6px 6px 0 var(--shade);
-  padding: 12px 14px;
-  margin-bottom: 16px;
-}
-
-.composer:focus-within {
-  border-color: var(--go);
-}
-
-.composer textarea {
-  width: 100%;
-  border: 2px solid var(--line-soft);
-  background: var(--deep);
-  color: var(--bright);
-  padding: 10px 12px;
-  resize: vertical;
-  min-height: 68px;
-  max-height: 240px;
-  font-size: 21px;
-  line-height: 1.35;
-  outline: none;
-}
-
-.composer textarea:focus {
-  border-color: var(--go);
-}
-
-.composer-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.composer-left,
-.composer-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.toggle-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 19px;
-  color: var(--ink);
-  cursor: pointer;
-  user-select: none;
-}
-
-.toggle-label input {
-  accent-color: var(--go);
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-}
-
 /* ---------- Quiz Mode ---------- */
 .quiz-setup {
   background: var(--panel);
   border: 2px solid var(--line);
   box-shadow: 6px 6px 0 var(--shade);
-  padding: 16px 18px;
-  margin-bottom: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
 }
 
 .quiz-packs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
   margin-top: 12px;
 }
@@ -818,11 +795,6 @@ main {
 .pack-card:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--shade);
-}
-
-.pack-card.active {
-  border-color: var(--go);
-  background: var(--btn);
 }
 
 .pack-title {
@@ -855,7 +827,7 @@ main {
   border: 2px solid var(--go);
   box-shadow: 6px 6px 0 var(--shade);
   padding: 14px 16px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .quiz-round-tag {
@@ -881,7 +853,6 @@ main {
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 10px;
-  min-height: 34px;
 }
 
 .status-line {
@@ -904,7 +875,7 @@ main {
 
 .result-entry {
   display: grid;
-  grid-template-columns: 255px minmax(0, 1fr);
+  grid-template-columns: 225px minmax(0, 1fr);
   gap: 16px;
   padding: 14px 16px;
   background: var(--panel);
@@ -933,7 +904,7 @@ main {
 
 .rank-badge {
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--go-ink);
   background: var(--go);
   border: 2px solid var(--shade);
@@ -947,18 +918,10 @@ main {
   line-height: 1.15;
 }
 
-.result-model-id {
-  font-family: var(--font-code);
-  font-size: 11px;
-  color: var(--muted);
-  word-break: break-all;
-}
-
 .metrics-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 10px;
-  margin-top: 2px;
   font-family: var(--font-code);
   font-size: 12px;
   color: var(--muted);
@@ -974,15 +937,22 @@ main {
   font-weight: 700;
 }
 
+.result-tech-meta {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.78;
+}
+
 .result-actions {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .vote-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 10px;
   border: 2px solid var(--line);
   background: var(--btn);
@@ -1084,29 +1054,6 @@ main {
   text-decoration: underline;
 }
 
-/* ---------- Empty State ---------- */
-.empty-state {
-  padding: 22px;
-  background: var(--panel);
-  border: 2px dashed var(--line);
-  box-shadow: 4px 4px 0 var(--shade);
-}
-
-.empty-state h3 {
-  margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--go);
-}
-
-.empty-state p {
-  margin: 0 0 14px;
-  color: var(--ink);
-  font-size: 20px;
-  max-width: 60ch;
-}
-
 /* ---------- Podium Summary ---------- */
 .podium-panel {
   background: var(--panel);
@@ -1114,6 +1061,14 @@ main {
   box-shadow: 6px 6px 0 var(--shade);
   padding: 20px 22px;
   margin-bottom: 20px;
+}
+
+.hero-kicker {
+  font-family: var(--font-display);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--go);
+  text-transform: uppercase;
 }
 
 .podium-header h2 {
@@ -1192,6 +1147,12 @@ main {
   font-size: 13px;
 }
 
+.result-model-id {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .podium-actions {
   display: flex;
   gap: 8px;
@@ -1200,12 +1161,12 @@ main {
 
 /* ---------- AI Kitchen Sibling Banner ---------- */
 .kitchen-banner {
-  margin-top: 30px;
+  margin-top: 38px;
   background: #231409;
   color: #e9cfa0;
   border: 2px solid var(--go);
   box-shadow: 6px 6px 0 var(--shade);
-  padding: 20px 22px;
+  padding: 18px 20px;
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) auto;
   gap: 16px;
@@ -1221,9 +1182,9 @@ main {
 }
 
 .kitchen-banner h2 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-family: var(--font-display);
-  font-size: clamp(12px, 1.6vw, 15px);
+  font-size: clamp(12px, 1.5vw, 14px);
   font-weight: 400;
   line-height: 1.55;
   color: #ffe2a6;
@@ -1232,21 +1193,21 @@ main {
 .kitchen-banner p {
   margin: 0;
   color: #e9cfa0;
-  font-size: 20px;
-  max-width: 62ch;
+  font-size: 19px;
+  max-width: 60ch;
 }
 
-/* ---------- Footer (AI Kitchen doc-footer style) ---------- */
+/* ---------- Footer ---------- */
 footer {
   border-top: 2px solid var(--line);
   background: var(--panel);
-  padding: 16px max(3vw, 16px);
+  padding: 14px max(3vw, 16px);
   color: var(--muted);
   font-size: 18px;
 }
 
 .footer-inner {
-  max-width: 1200px;
+  max-width: 1080px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -1259,21 +1220,25 @@ footer {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
-.footer-links a {
+.footer-links a,
+.footer-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 10px;
   border: 2px solid var(--line-soft);
   background: var(--deep);
   color: var(--ink);
   text-decoration: none;
   font-size: 18px;
+  cursor: pointer;
 }
 
-.footer-links a:hover {
+.footer-links a:hover,
+.footer-btn:hover {
   border-color: var(--go);
   color: var(--bright);
 }
@@ -1303,7 +1268,6 @@ footer {
   50% { opacity: 1; }
 }
 
-/* ---------- Responsive ---------- */
 @media (pointer: coarse) {
   :root {
     --btn-h: 44px;
@@ -1311,15 +1275,6 @@ footer {
 }
 
 @media (max-width: 860px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-  .hero-meta {
-    border-left: none;
-    border-top: 2px solid var(--line-soft);
-    padding-left: 0;
-    padding-top: 12px;
-  }
   .key-drawer-grid {
     grid-template-columns: 1fr;
   }

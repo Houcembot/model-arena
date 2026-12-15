@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#120a06">
-  <title>MODEL ARENA — Blind-Test &amp; Compare AI Models Side-by-Side</title>
+  <title>MODEL ARENA — Blind-Test &amp; Compare AI Models</title>
   <meta name="description" content="Free open-source retro arena to blind-test AI models on a single prompt or 3-round quiz. Live speed, real token cost, OpenRouter BYOK &amp; local Ollama. Little sibling of AI Kitchen.">
   <meta property="og:title" content="MODEL ARENA — Blind-Test AI Models Side-by-Side">
   <meta property="og:description" content="Compare free, budget, flagship &amp; local AI models on one prompt or a blind quiz. Real latency, exact cost, zero lock-in.">
@@ -17,7 +17,6 @@
       <a class="brand" href="#top" id="brandLink">
         <span class="brand-mark" aria-hidden="true">A</span>
         <span class="brand-title">MODEL ARENA</span>
-        <span class="brand-sub" data-i18n="brandSub">by Voxel Studio</span>
       </a>
 
       <nav class="mode-switch" aria-label="Arena Mode">
@@ -31,7 +30,6 @@
           <span id="keyStatusLabel">Demo Mode</span>
         </button>
         <button class="pill-btn" id="langToggleBtn" type="button" title="Switch language">FR</button>
-        <button class="pill-btn" id="themeToggleBtn" type="button" title="Toggle theme" aria-label="Toggle theme">☾</button>
         <a class="kitchen-link" href="https://kitchen.voxel3ds.com" target="_blank" rel="noopener noreferrer">
           <span>AI Kitchen</span>
           <span aria-hidden="true">↗</span>
@@ -41,15 +39,15 @@
   </header>
 
   <main id="top">
-    <!-- API Key Drawer (BYOK — stays in browser localStorage only) -->
+    <!-- Collapsible API Key Drawer (BYOK — browser localStorage only) -->
     <section class="key-drawer" id="keyDrawer" hidden aria-label="API Key Settings">
       <div class="key-drawer-grid">
         <div>
-          <h3 data-i18n="keyDrawerTitle">Connect OpenRouter (Bring Your Own Key)</h3>
-          <p data-i18n="keyDrawerDesc">Your key stays strictly in your browser's localStorage and calls OpenRouter directly. Never sent to our servers, never stored in Git.</p>
+          <h3 data-i18n="keyDrawerTitle">Connect OpenRouter (BYOK)</h3>
+          <p data-i18n="keyDrawerDesc">Your key stays strictly in your browser's localStorage and calls OpenRouter directly. Never sent to our servers.</p>
           <div class="key-note">
             <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" data-i18n="getKeyLink">Get a free OpenRouter key ↗</a>
-            <span id="serverKeyNote" hidden data-i18n="serverKeyActive">Local server key detected (ready without browser key).</span>
+            <span id="serverKeyNote" hidden data-i18n="serverKeyActive">Local server key detected.</span>
           </div>
         </div>
         <div>
@@ -68,87 +66,38 @@
             <button type="button" class="btn btn-ghost btn-sm" id="closeDrawerBtn" data-i18n="close">Close</button>
           </form>
           <div class="key-note">
-            <span data-i18n="keyPrivacyNote">Tip: OpenRouter offers several :free models with $0 spend. Leave empty to explore Demo Mode.</span>
+            <span data-i18n="keyPrivacyNote">Leave empty to test instantly in Demo Mode.</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Editorial Hero -->
-    <section class="hero">
-      <div>
-        <div class="hero-kicker" data-i18n="heroKicker">Open-Source LLM Tasting Bench</div>
-        <h1 data-i18n="heroTitle">One prompt. Real speed. Exact cost.</h1>
-        <p class="hero-desc" data-i18n="heroDesc">
-          Pit free, budget, flagship, or local AI models against each other on a single question—or run a 3-round blind quiz to discover which model actually earns your trust.
-        </p>
-      </div>
-      <div class="hero-meta">
-        <div class="meta-stat"><strong id="catalogCountStat">—</strong> <span data-i18n="statCatalog">models indexed live from OpenRouter</span></div>
-        <div class="meta-stat"><strong data-i18n="statPrivacyStrong">Zero tracking</strong> · <span data-i18n="statPrivacy">100% static BYOK or local self-host</span></div>
-        <div class="meta-stat"><span data-i18n="statSibling">Little sibling of</span> <a href="https://kitchen.voxel3ds.com" target="_blank" rel="noopener noreferrer"><strong>AI Kitchen ↗</strong></a></div>
-      </div>
+    <!-- Minimal Intro (1 title + 1 line, zero clutter) -->
+    <section class="intro">
+      <h1 data-i18n="heroTitle">One prompt. Real speed. Exact cost.</h1>
+      <p class="intro-sub">
+        <span data-i18n="heroDescShort">Compare AI models side-by-side or judge them in a 3-round blind quiz.</span>
+        <span id="demoHintInline" class="demo-inline" hidden>
+          · <span data-i18n="demoInlineText">Demo mode</span> (<button type="button" class="inline-link" id="demoAddKeyBtn" data-i18n="addOwnKeyShort">use your free key</button>)
+        </span>
+      </p>
     </section>
 
-    <!-- Demo Mode Strip -->
-    <div class="demo-banner" id="demoBanner" hidden>
-      <div>
-        <strong data-i18n="demoBannerTitle">Demo Mode active</strong> —
-        <span data-i18n="demoBannerText">Run instant simulated battles with no API key, or plug in your free OpenRouter key for live calls.</span>
-      </div>
-      <div class="demo-banner-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="demoTryBtn" data-i18n="demoTryNow">Run Demo Battle</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="demoAddKeyBtn" data-i18n="addOwnKey">Use My OpenRouter Key</button>
-      </div>
-    </div>
-
-    <!-- Lineup Bar -->
-    <section class="lineup-section" aria-label="Model Lineup">
-      <div class="lineup-header">
-        <span class="section-label" id="lineupLabel">Active Lineup (5)</span>
-        <div class="preset-group" id="presetGroup">
-          <button type="button" class="chip" data-preset="free" data-i18n="presetFree">Free 5</button>
-          <button type="button" class="chip" data-preset="budget" data-i18n="presetBudget">Budget (&lt;$0.50)</button>
-          <button type="button" class="chip" data-preset="flagship" data-i18n="presetFlagship">Flagships</button>
-          <button type="button" class="chip" data-preset="mixed" data-i18n="presetMixed">David vs Goliath</button>
-          <button type="button" class="chip" data-preset="ollama" id="presetOllamaBtn" hidden data-i18n="presetOllama">Local Ollama</button>
-        </div>
-      </div>
-
-      <div class="lineup-list" id="lineupList"></div>
-
-      <!-- Collapsible Model Picker -->
-      <div class="picker-panel" id="pickerPanel" hidden>
-        <div class="picker-controls">
-          <input type="search" id="pickerSearch" class="picker-search" placeholder="Search 300+ models (e.g. nemotron, deepseek, claude, free)..." aria-label="Search models">
-          <div class="preset-group" id="pickerFilters">
-            <button type="button" class="chip active" data-filter="all" data-i18n="filterAll">All</button>
-            <button type="button" class="chip" data-filter="free" data-i18n="filterFree">Free</button>
-            <button type="button" class="chip" data-filter="budget" data-i18n="filterBudget">Budget</button>
-            <button type="button" class="chip" data-filter="flagship" data-i18n="filterFlagship">Flagship</button>
-            <button type="button" class="chip" data-filter="local" id="filterLocalBtn" hidden data-i18n="filterLocal">Local</button>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="closePickerBtn" data-i18n="done">Done</button>
-        </div>
-        <div class="picker-grid" id="pickerGrid"></div>
-      </div>
-    </section>
-
-    <!-- MODE 1: Open Prompt Composer -->
+    <!-- MODE 1: Open Prompt Composer (Primary Focus) -->
     <section id="openModeSection">
       <div class="composer">
         <textarea
           id="promptInput"
           rows="2"
-          placeholder="Ask one question to every active model… (Enter to launch, Shift+Enter for newline)"
+          placeholder="Ask one question to every active model… (Enter to launch)"
           aria-label="Prompt input"
         ></textarea>
         <div class="composer-bar">
           <div class="composer-left">
-            <button type="button" class="btn btn-secondary btn-sm" id="randomPromptBtn" data-i18n="randomBtn">🎲 Random prompt</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="randomPromptBtn" data-i18n="randomBtn">🎲 Random</button>
             <label class="toggle-label">
               <input type="checkbox" id="blindToggle">
-              <span data-i18n="blindToggle">Blind mode (hide model names)</span>
+              <span data-i18n="blindToggle">Blind mode</span>
             </label>
           </div>
           <div class="composer-right">
@@ -178,29 +127,67 @@
       </div>
     </section>
 
+    <!-- Compact Lineup Strip (Model list & presets collapsed by default) -->
+    <section class="lineup-strip" aria-label="Model Lineup">
+      <div class="lineup-summary-bar">
+        <div class="lineup-summary-info">
+          <span class="summary-kicker" data-i18n="lineupKicker">Models:</span>
+          <span id="lineupSummaryText" class="summary-value">Free 5 (5 active)</span>
+          <span class="summary-catalog" id="catalogBadge"></span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="customizeLineupBtn" aria-expanded="false">
+          <span id="customizeBtnLabel" data-i18n="customizeModels">Customize ▾</span>
+        </button>
+      </div>
+
+      <!-- Collapsed Drawer: Presets + Active Pills + 400+ Model Search -->
+      <div class="lineup-drawer" id="lineupDrawer" hidden>
+        <div class="lineup-drawer-top">
+          <span class="section-label" data-i18n="presetsLabel">Presets</span>
+          <div class="preset-group" id="presetGroup">
+            <button type="button" class="chip" data-preset="free" data-i18n="presetFree">Free 5</button>
+            <button type="button" class="chip" data-preset="budget" data-i18n="presetBudget">Budget (&lt;$0.50)</button>
+            <button type="button" class="chip" data-preset="flagship" data-i18n="presetFlagship">Flagships</button>
+            <button type="button" class="chip" data-preset="mixed" data-i18n="presetMixed">David vs Goliath</button>
+            <button type="button" class="chip" data-preset="ollama" id="presetOllamaBtn" hidden data-i18n="presetOllama">Local Ollama</button>
+          </div>
+        </div>
+
+        <div class="lineup-list" id="lineupList"></div>
+
+        <div class="picker-panel" id="pickerPanel">
+          <div class="picker-controls">
+            <input type="search" id="pickerSearch" class="picker-search" placeholder="Search 400+ models (e.g. nemotron, deepseek, claude, free)..." aria-label="Search models">
+            <div class="preset-group" id="pickerFilters">
+              <button type="button" class="chip active" data-filter="all" data-i18n="filterAll">All</button>
+              <button type="button" class="chip" data-filter="free" data-i18n="filterFree">Free</button>
+              <button type="button" class="chip" data-filter="budget" data-i18n="filterBudget">Budget</button>
+              <button type="button" class="chip" data-filter="flagship" data-i18n="filterFlagship">Flagship</button>
+              <button type="button" class="chip" data-filter="local" id="filterLocalBtn" hidden data-i18n="filterLocal">Local</button>
+            </div>
+          </div>
+          <div class="picker-grid" id="pickerGrid"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Quiz Final Podium -->
     <section class="podium-panel" id="podiumPanel" hidden aria-label="Quiz Results Podium"></section>
 
-    <!-- Results Toolbar & Ledger -->
-    <section id="resultsSection">
+    <!-- Results Toolbar & Ledger (only shown once a run starts) -->
+    <section id="resultsSection" hidden>
       <div class="results-toolbar">
-        <div class="status-line" id="statusLine">Ready.</div>
+        <div class="status-line" id="statusLine"></div>
         <div class="sort-controls" id="sortControls" hidden>
           <span class="section-label" data-i18n="sortBy">Sort:</span>
           <button type="button" class="chip active" data-sort="speed" data-i18n="sortSpeed">Speed</button>
           <button type="button" class="chip" data-sort="cost" data-i18n="sortCost">Cost</button>
           <button type="button" class="chip" data-sort="vote" data-i18n="sortVotes">Votes</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="copyMdBtn" data-i18n="copyMd">Copy Markdown</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="copyMdBtn" data-i18n="copyMd">Copy MD</button>
         </div>
       </div>
 
-      <div class="empty-state" id="emptyState">
-        <h3 data-i18n="emptyTitle">Ready for the first round</h3>
-        <p data-i18n="emptyDesc">Pick up to 8 models above, type a prompt—or switch to Blind Quiz to judge answers without brand bias.</p>
-        <button type="button" class="btn btn-primary btn-sm" id="emptyQuickBtn" data-i18n="emptyAction">Try a random prompt</button>
-      </div>
-
-      <div class="results-list" id="resultsList" hidden></div>
+      <div class="results-list" id="resultsList"></div>
     </section>
 
     <!-- Sibling Promo: AI Kitchen -->
@@ -209,7 +196,7 @@
         <div class="kitchen-kicker" data-i18n="kitchenKicker">The big sibling · Same studio</div>
         <h2 data-i18n="kitchenTitle">Model Arena tests them solo. AI Kitchen makes them debate each other.</h2>
         <p data-i18n="kitchenDesc">
-          Once you find your favorite models here, put them around the same table in AI Kitchen: multi-AI live debates, clashes of ideas, and real-time moderation on any topic.
+          Found your favorite models here? Put them around the same table in AI Kitchen for live multi-AI debates on any topic.
         </p>
       </div>
       <a class="kitchen-cta" href="https://kitchen.voxel3ds.com" target="_blank" rel="noopener noreferrer">
@@ -222,11 +209,12 @@
   <footer>
     <div class="footer-inner">
       <div>
-        <strong>Model Arena</strong> · <span data-i18n="footerTag">Open-source tool by Voxel Studio · MIT License · Keys never leave your browser.</span>
+        <strong>MODEL ARENA</strong> · <span data-i18n="footerTag">Open-source by Voxel Studio · MIT · Keys stay in your browser.</span>
       </div>
       <div class="footer-links">
+        <button type="button" class="footer-btn" id="themeToggleBtn" title="Toggle retro dark/paper theme">☀ Paper</button>
         <a href="https://kitchen.voxel3ds.com" target="_blank" rel="noopener noreferrer">AI Kitchen</a>
-        <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">OpenRouter Models</a>
+        <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">OpenRouter</a>
         <a href="https://voxel3ds.com" target="_blank" rel="noopener noreferrer">Voxel Studio</a>
       </div>
     </div>

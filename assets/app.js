@@ -1,5 +1,5 @@
 /* Model Arena — Client App (BYOK OpenRouter + Demo Mode + Local Python/Ollama Bridge)
-   Zero dependencies, zero key exposure. */
+   Clean, uncluttered UX: prompt first, lineup/settings collapsed in drawers. */
 
 (() => {
   "use strict";
@@ -11,48 +11,41 @@
 
   const I18N = {
     en: {
-      brandSub: "by Voxel Studio",
       modeOpen: "Open Prompt",
       modeQuiz: "Blind Quiz",
       keyDemo: "Demo Mode",
       keyReady: "OpenRouter Live",
       keyServer: "Local Key Ready",
-      keyDrawerTitle: "Connect OpenRouter (Bring Your Own Key)",
-      keyDrawerDesc: "Your key stays strictly in your browser's localStorage and calls OpenRouter directly. Never sent to our servers, never stored in Git.",
+      keyDrawerTitle: "Connect OpenRouter (BYOK)",
+      keyDrawerDesc: "Your key stays strictly in your browser's localStorage and calls OpenRouter directly. Never sent to our servers.",
       getKeyLink: "Get a free OpenRouter key ↗",
-      serverKeyActive: "Local server key detected (live calls work without pasting a browser key).",
+      serverKeyActive: "Local server key detected.",
       saveKey: "Save Key",
       clearKey: "Clear",
       close: "Close",
-      keyPrivacyNote: "Tip: OpenRouter offers several :free models at $0. Leave empty to explore Demo Mode.",
-      heroKicker: "Open-Source LLM Tasting Bench",
+      keyPrivacyNote: "Leave empty to test instantly in Demo Mode.",
       heroTitle: "One prompt. Real speed. Exact cost.",
-      heroDesc: "Pit free, budget, flagship, or local AI models against each other on a single question—or run a 3-round blind quiz to discover which model actually earns your trust.",
-      statCatalog: "models indexed live from OpenRouter",
-      statPrivacyStrong: "Zero tracking",
-      statPrivacy: "100% static BYOK or local self-host",
-      statSibling: "Little sibling of",
-      demoBannerTitle: "Demo Mode active",
-      demoBannerText: "Run instant simulated battles with no API key, or plug in your free OpenRouter key for live calls.",
-      demoTryNow: "Run Demo Battle",
-      addOwnKey: "Use My OpenRouter Key",
-      lineupLabel: (n) => `Active Lineup (${n})`,
+      heroDescShort: "Compare AI models side-by-side or judge them in a 3-round blind quiz.",
+      demoInlineText: "Demo mode",
+      addOwnKeyShort: "use your free key",
+      lineupKicker: "Models:",
+      customizeModels: "Customize ▾",
+      hideModels: "Hide ▴",
+      presetsLabel: "Presets",
       presetFree: "Free 5",
       presetBudget: "Budget (<$0.50)",
       presetFlagship: "Flagships",
       presetMixed: "David vs Goliath",
       presetOllama: "Local Ollama",
-      addModel: "+ Add model",
       filterAll: "All",
       filterFree: "Free",
       filterBudget: "Budget",
       filterFlagship: "Flagship",
       filterLocal: "Local",
-      done: "Done",
-      searchPlaceholder: "Search 300+ models (e.g. nemotron, deepseek, claude, free)...",
-      promptPlaceholder: "Ask one question to every active model… (Enter to launch, Shift+Enter for newline)",
-      randomBtn: "🎲 Random prompt",
-      blindToggle: "Blind mode (hide model names)",
+      searchPlaceholder: "Search 400+ models (e.g. nemotron, deepseek, claude, free)...",
+      promptPlaceholder: "Ask one question to every active model… (Enter to launch)",
+      randomBtn: "🎲 Random",
+      blindToggle: "Blind mode",
       revealBtn: "Reveal names",
       runArena: "Run Arena",
       running: "Running…",
@@ -61,30 +54,25 @@
       quizNextRound: "Next round →",
       quizRevealPodium: "Reveal podium 🏆",
       quizRoundTag: (cur, tot) => `Round ${cur} / ${tot} · Identities hidden`,
-      quizStart: "Start Blind Quiz",
-      quizVoteHint: "Pick your favorite answer below to unlock the next round (or skip).",
-      quizSkip: "Skip vote",
       sortBy: "Sort:",
       sortSpeed: "Speed",
       sortCost: "Cost",
       sortVotes: "Votes",
-      copyMd: "Copy Markdown",
-      emptyTitle: "Ready for the first round",
-      emptyDesc: "Pick up to 8 models above, type a prompt—or switch to Blind Quiz to judge answers without brand bias.",
-      emptyAction: "Try a random prompt",
+      copyMd: "Copy MD",
       kitchenKicker: "The big sibling · Same studio",
       kitchenTitle: "Model Arena tests them solo. AI Kitchen makes them debate each other.",
-      kitchenDesc: "Once you find your favorite models here, put them around the same table in AI Kitchen: multi-AI live debates, clashes of ideas, and real-time moderation on any topic.",
+      kitchenDesc: "Found your favorite models here? Put them around the same table in AI Kitchen for live multi-AI debates on any topic.",
       kitchenCta: "Enter AI Kitchen",
-      footerTag: "Open-source tool by Voxel Studio · MIT License · Keys never leave your browser.",
-      statusReady: "Ready.",
-      statusCalling: (n, isDemo) => isDemo ? `Demo simulation: streaming ${n} models…` : `Calling ${n} active model(s) in parallel…`,
-      statusDone: (ok, total, isDemo) => isDemo ? `Demo complete (${ok}/${total}) · Plug an OpenRouter key for live responses.` : `Done (${ok}/${total} responded).`,
-      statusNoActive: "No active model — click ▶ on a model pill above.",
+      footerTag: "Open-source by Voxel Studio · MIT · Keys stay in your browser.",
+      themeToPaper: "☀ Paper",
+      themeToDark: "☾ Dark",
+      statusCalling: (n, isDemo) => isDemo ? `Demo simulation: streaming ${n} models…` : `Calling ${n} model(s) in parallel…`,
+      statusDone: (ok, total, isDemo) => isDemo ? `Demo complete (${ok}/${total}) · Plug a free OpenRouter key for live calls.` : `Done (${ok}/${total} responded).`,
+      statusNoActive: "No active model — open Customize to enable at least one.",
       contender: (letter) => `Contender ${letter}`,
       thinking: "Thinking",
       voteBest: "👍 Best",
-      votedBest: "✓ Voted Best",
+      votedBest: "✓ Best",
       expand: "Show full response",
       collapse: "Collapse",
       freeLabel: "FREE",
@@ -107,51 +95,45 @@
       toastKeyCleared: "Key removed — switched back to Demo Mode.",
       toastCardSaved: "Podium card PNG downloaded!",
       toastMaxModels: `Maximum ${MAX_MODELS} models in lineup.`,
-      toastMinModels: "Keep at least 1 model in lineup."
+      toastMinModels: "Keep at least 1 model in lineup.",
+      catalogBadge: (n) => `(${n} available)`
     },
     fr: {
-      brandSub: "par Voxel Studio",
       modeOpen: "Question libre",
       modeQuiz: "Blind Quiz",
       keyDemo: "Mode Démo",
       keyReady: "OpenRouter Actif",
       keyServer: "Clé locale active",
-      keyDrawerTitle: "Connecter OpenRouter (clé personnelle BYOK)",
-      keyDrawerDesc: "Ta clé reste strictement dans le localStorage de ton navigateur et appelle OpenRouter en direct. Jamais envoyée sur nos serveurs, jamais dans Git.",
+      keyDrawerTitle: "Connecter OpenRouter (BYOK)",
+      keyDrawerDesc: "Ta clé reste strictement dans le localStorage de ton navigateur et appelle OpenRouter en direct. Jamais envoyée sur nos serveurs.",
       getKeyLink: "Obtenir une clé OpenRouter gratuite ↗",
-      serverKeyActive: "Clé serveur locale détectée (appels réels actifs sans coller de clé navigateur).",
+      serverKeyActive: "Clé serveur locale détectée.",
       saveKey: "Enregistrer",
       clearKey: "Effacer",
       close: "Fermer",
-      keyPrivacyNote: "Astuce : OpenRouter propose plusieurs modèles :free à 0 $. Laisse vide pour tester en Mode Démo.",
-      heroKicker: "Banc d'essai LLM Open-Source",
+      keyPrivacyNote: "Laisse vide pour tester instantanément en Mode Démo.",
       heroTitle: "Une question. Vraie vitesse. Coût exact.",
-      heroDesc: "Compare des modèles IA gratuits, économiques, phares ou locaux sur une seule question — ou lance un quiz à l'aveugle en 3 manches pour trouver les vrais bons modèles.",
-      statCatalog: "modèles indexés en direct depuis OpenRouter",
-      statPrivacyStrong: "Zéro tracking",
-      statPrivacy: "100 % statique BYOK ou local",
-      statSibling: "Petit frère de",
-      demoBannerTitle: "Mode Démo actif",
-      demoBannerText: "Teste l'arène en simulation instantanée sans clé API, ou ajoute ta clé OpenRouter gratuite pour des appels réels.",
-      demoTryNow: "Lancer une démo",
-      addOwnKey: "Ajouter ma clé OpenRouter",
-      lineupLabel: (n) => `Sélection active (${n})`,
+      heroDescShort: "Compare des modèles IA côte à côte ou juge-les en quiz aveugle en 3 manches.",
+      demoInlineText: "Mode démo",
+      addOwnKeyShort: "ajouter ta clé gratuite",
+      lineupKicker: "Modèles :",
+      customizeModels: "Choisir ▾",
+      hideModels: "Masquer ▴",
+      presetsLabel: "Packs",
       presetFree: "5 Gratuits",
       presetBudget: "Budget (<0,50 $)",
       presetFlagship: "Phares",
       presetMixed: "David vs Goliath",
       presetOllama: "Ollama Local",
-      addModel: "+ Ajouter un modèle",
       filterAll: "Tous",
       filterFree: "Gratuits",
       filterBudget: "Budget",
       filterFlagship: "Phares",
       filterLocal: "Local",
-      done: "Fermer",
-      searchPlaceholder: "Rechercher parmi 300+ modèles (ex. nemotron, deepseek, claude, free)...",
-      promptPlaceholder: "Pose une question à tous les modèles actifs… (Entrée pour lancer, Maj+Entrée pour nouvelle ligne)",
-      randomBtn: "🎲 Question aléatoire",
-      blindToggle: "Mode aveugle (masquer les noms)",
+      searchPlaceholder: "Rechercher parmi 400+ modèles (ex. nemotron, deepseek, claude, free)...",
+      promptPlaceholder: "Pose une question à tous les modèles actifs… (Entrée pour lancer)",
+      randomBtn: "🎲 Aléatoire",
+      blindToggle: "Mode aveugle",
       revealBtn: "Révéler les noms",
       runArena: "Lancer l'Arène",
       running: "En cours…",
@@ -160,26 +142,21 @@
       quizNextRound: "Manche suivante →",
       quizRevealPodium: "Révéler le podium 🏆",
       quizRoundTag: (cur, tot) => `Manche ${cur} / ${tot} · Identités masquées`,
-      quizStart: "Lancer le Blind Quiz",
-      quizVoteHint: "Vote pour la meilleure réponse ci-dessous pour débloquer la suite.",
-      quizSkip: "Passer le vote",
       sortBy: "Trier :",
       sortSpeed: "Vitesse",
       sortCost: "Coût",
       sortVotes: "Votes",
-      copyMd: "Copier Markdown",
-      emptyTitle: "Prêt pour la première manche",
-      emptyDesc: "Choisis jusqu'à 8 modèles ci-dessus, tape une question — ou passe en Blind Quiz pour juger sans biais de marque.",
-      emptyAction: "Essayer une question aléatoire",
+      copyMd: "Copier MD",
       kitchenKicker: "Le grand frère · Même studio",
       kitchenTitle: "Model Arena les teste en solo. AI Kitchen les fait débattre entre eux.",
-      kitchenDesc: "Une fois tes modèles préférés repérés ici, mets-les autour de la même table dans AI Kitchen : débats multi-IA en direct, confrontations d'idées et modération sur n'importe quel sujet.",
+      kitchenDesc: "Tu as repéré tes modèles préférés ici ? Mets-les autour de la même table dans AI Kitchen pour des débats multi-IA en direct.",
       kitchenCta: "Ouvrir AI Kitchen",
-      footerTag: "Outil open-source Voxel Studio · Licence MIT · Tes clés ne quittent jamais ton navigateur.",
-      statusReady: "Prêt.",
-      statusCalling: (n, isDemo) => isDemo ? `Simulation démo : ${n} modèles en cours…` : `Appel de ${n} modèle(s) actif(s) en parallèle…`,
-      statusDone: (ok, total, isDemo) => isDemo ? `Démo terminée (${ok}/${total}) · Ajoute une clé OpenRouter pour des appels réels.` : `Terminé (${ok}/${total} réponses).`,
-      statusNoActive: "Aucun modèle actif — clique ▶ sur un modèle ci-dessus.",
+      footerTag: "Open-source Voxel Studio · MIT · Tes clés restent dans ton navigateur.",
+      themeToPaper: "☀ Papier",
+      themeToDark: "☾ Sombre",
+      statusCalling: (n, isDemo) => isDemo ? `Simulation démo : ${n} modèles en cours…` : `Appel de ${n} modèle(s) en parallèle…`,
+      statusDone: (ok, total, isDemo) => isDemo ? `Démo terminée (${ok}/${total}) · Ajoute une clé OpenRouter gratuite pour des appels réels.` : `Terminé (${ok}/${total} réponses).`,
+      statusNoActive: "Aucun modèle actif — ouvre Choisir pour en activer au moins un.",
       contender: (letter) => `Candidat ${letter}`,
       thinking: "Réflexion",
       voteBest: "👍 Meilleure",
@@ -206,7 +183,8 @@
       toastKeyCleared: "Clé effacée — retour en Mode Démo.",
       toastCardSaved: "Carte Podium PNG téléchargée !",
       toastMaxModels: `Maximum ${MAX_MODELS} modèles dans la sélection.`,
-      toastMinModels: "Garde au moins 1 modèle dans la sélection."
+      toastMinModels: "Garde au moins 1 modèle dans la sélection.",
+      catalogBadge: (n) => `(${n} dispo)`
     }
   };
 
@@ -217,10 +195,11 @@
     apiKey: localStorage.getItem(STORAGE_KEY_API) || "",
     serverHasKey: false,
     serverLocal: false,
-    mode: "open", // "open" | "quiz"
+    mode: "open",
+    activePreset: "free",
     catalog: [...window.ARENA_DATA.fallbackModels],
     ollamaModels: [],
-    lineup: [], // [{ id, paused }]
+    lineup: [],
     pickerFilter: "all",
     pickerSearch: "",
     isRunning: false,
@@ -229,17 +208,10 @@
     blindOpen: false,
     revealedOpen: false,
     currentPrompt: "",
-    results: [], // [{ idx, aliasLetter, model, status, text, sec, cost, tokens, error, voted, expanded }]
-    quiz: {
-      active: false,
-      packId: null,
-      round: 0,
-      roundsData: [], // per-round saved results
-      finished: false
-    }
+    results: [],
+    quiz: { active: false, packId: null, round: 0, roundsData: [], finished: false }
   };
 
-  // ---------- DOM Cache ----------
   const $ = (id) => document.getElementById(id);
   const el = {
     modeOpenBtn: $("modeOpenBtn"),
@@ -254,20 +226,20 @@
     clearKeyBtn: $("clearKeyBtn"),
     closeDrawerBtn: $("closeDrawerBtn"),
     serverKeyNote: $("serverKeyNote"),
-    catalogCountStat: $("catalogCountStat"),
-    demoBanner: $("demoBanner"),
-    demoTryBtn: $("demoTryBtn"),
+    demoHintInline: $("demoHintInline"),
     demoAddKeyBtn: $("demoAddKeyBtn"),
-    lineupLabel: $("lineupLabel"),
+    lineupSummaryText: $("lineupSummaryText"),
+    catalogBadge: $("catalogBadge"),
+    customizeLineupBtn: $("customizeLineupBtn"),
+    customizeBtnLabel: $("customizeBtnLabel"),
+    lineupDrawer: $("lineupDrawer"),
     presetGroup: $("presetGroup"),
     presetOllamaBtn: $("presetOllamaBtn"),
     lineupList: $("lineupList"),
-    pickerPanel: $("pickerPanel"),
     pickerSearch: $("pickerSearch"),
     pickerFilters: $("pickerFilters"),
     filterLocalBtn: $("filterLocalBtn"),
     pickerGrid: $("pickerGrid"),
-    closePickerBtn: $("closePickerBtn"),
     openModeSection: $("openModeSection"),
     promptInput: $("promptInput"),
     randomPromptBtn: $("randomPromptBtn"),
@@ -283,11 +255,10 @@
     quizCancelBtn: $("quizCancelBtn"),
     quizNextBtn: $("quizNextBtn"),
     podiumPanel: $("podiumPanel"),
+    resultsSection: $("resultsSection"),
     statusLine: $("statusLine"),
     sortControls: $("sortControls"),
     copyMdBtn: $("copyMdBtn"),
-    emptyState: $("emptyState"),
-    emptyQuickBtn: $("emptyQuickBtn"),
     resultsList: $("resultsList"),
     toast: $("toast")
   };
@@ -331,7 +302,6 @@
     return `$${cost.toFixed(4)}`;
   }
 
-  // ---------- Safe Markdown Renderer (escapes HTML first) ----------
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -353,34 +323,17 @@
     const lines = withPlaceholders.split("\n");
     const out = [];
     let listType = null;
-
-    const closeList = () => {
-      if (listType) {
-        out.push(`</${listType}>`);
-        listType = null;
-      }
-    };
-
-    const inline = (s) => {
-      let h = escapeHtml(s);
-      h = h.replace(/`([^`]+)`/g, "<code>$1</code>");
-      h = h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      h = h.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-      return h;
-    };
+    const closeList = () => { if (listType) { out.push(`</${listType}>`); listType = null; } };
+    const inline = (s) => escapeHtml(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
     for (const line of lines) {
       const trimmed = line.trim();
       const cbMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
-      if (cbMatch) {
-        closeList();
-        out.push(codeBlocks[Number(cbMatch[1])]);
-        continue;
-      }
-      if (!trimmed) {
-        closeList();
-        continue;
-      }
+      if (cbMatch) { closeList(); out.push(codeBlocks[Number(cbMatch[1])]); continue; }
+      if (!trimmed) { closeList(); continue; }
       const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
       if (ulMatch) {
         if (listType !== "ul") { closeList(); listType = "ul"; out.push("<ul>"); }
@@ -395,11 +348,7 @@
       }
       closeList();
       const hMatch = trimmed.match(/^#{1,4}\s+(.*)$/);
-      if (hMatch) {
-        out.push(`<p><strong>${inline(hMatch[1])}</strong></p>`);
-      } else {
-        out.push(`<p>${inline(trimmed)}</p>`);
-      }
+      out.push(hMatch ? `<p><strong>${inline(hMatch[1])}</strong></p>` : `<p>${inline(trimmed)}</p>`);
     }
     closeList();
     return out.join("");
@@ -408,7 +357,7 @@
   // ---------- i18n & Theme ----------
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
-    el.themeToggleBtn.textContent = state.theme === "dark" ? "☀" : "☾";
+    el.themeToggleBtn.textContent = state.theme === "dark" ? t("themeToPaper") : t("themeToDark");
   }
 
   function applyI18n() {
@@ -421,7 +370,9 @@
     });
     el.pickerSearch.placeholder = t("searchPlaceholder");
     el.promptInput.placeholder = t("promptPlaceholder");
+    applyTheme();
     updateKeyStatusUI();
+    updateCustomizeLabel();
     renderLineup();
     renderQuizPacks();
     if (state.quiz.active && !state.quiz.finished) updateQuizBar();
@@ -429,22 +380,22 @@
     if (state.results.length) renderResults();
   }
 
+  function updateCustomizeLabel() {
+    el.customizeBtnLabel.textContent = el.lineupDrawer.hidden ? t("customizeModels") : t("hideModels");
+  }
+
   function updateKeyStatusUI() {
     const demo = isDemoMode();
     el.keyToggleBtn.classList.toggle("key-demo", demo);
     el.keyToggleBtn.classList.toggle("key-ready", !demo);
-    if (state.apiKey) {
-      el.keyStatusLabel.textContent = t("keyReady");
-    } else if (state.serverHasKey) {
-      el.keyStatusLabel.textContent = t("keyServer");
-    } else {
-      el.keyStatusLabel.textContent = t("keyDemo");
-    }
-    el.demoBanner.hidden = !demo;
+    el.keyStatusLabel.textContent = state.apiKey
+      ? t("keyReady")
+      : (state.serverHasKey ? t("keyServer") : t("keyDemo"));
+    el.demoHintInline.hidden = !demo;
     el.serverKeyNote.hidden = !state.serverHasKey;
   }
 
-  // ---------- Catalog Loading (OpenRouter Live + Local Ollama) ----------
+  // ---------- Catalog Loading ----------
   async function loadBackendConfig() {
     try {
       const r = await fetch("/api/config", { cache: "no-store" });
@@ -466,7 +417,7 @@
       updateKeyStatusUI();
       renderLineup();
     } catch {
-      // Pure static hosting (GitHub Pages / Cloudflare Pages) — expected.
+      // Pure static hosting
     }
   }
 
@@ -491,12 +442,10 @@
           name: m.name.replace(/^\s*[^:]+:\s*/, "").replace(/\s*\(free\)\s*$/i, "").trim() || m.name,
           pin: Math.round(pin * 1000) / 1000,
           pout: Math.round(pout * 1000) / 1000,
-          tier,
-          ctx: m.context_length || 0
+          tier
         });
       }
       if (parsed.length > 20) {
-        // Keep curated favorites near top, then remaining models sorted by tier & name
         const favIds = new Set(window.ARENA_DATA.fallbackModels.map((x) => x.id));
         const liveMap = new Map(parsed.map((x) => [x.id, x]));
         const ordered = [];
@@ -507,43 +456,35 @@
           if (!favIds.has(m.id)) ordered.push(m);
         }
         state.catalog = ordered;
-        el.catalogCountStat.textContent = String(parsed.length);
-        // Re-sync lineup if any default model is missing from live catalog
+        el.catalogBadge.textContent = t("catalogBadge", parsed.length);
         const validIds = new Set(state.catalog.map((x) => x.id));
-        const hasValid = state.lineup.some((item) => validIds.has(item.id) || item.id.startsWith("ollama/"));
-        if (!hasValid || !state.lineup.length) applyPreset("free");
-        else renderLineup();
-        if (!el.pickerPanel.hidden) renderPicker();
+        if (!state.lineup.some((item) => validIds.has(item.id) || item.id.startsWith("ollama/"))) {
+          applyPreset("free");
+        } else {
+          renderLineup();
+        }
+        if (!el.lineupDrawer.hidden) renderPicker();
         return;
       }
     } catch {
-      // Keep fallback curated list silently
+      // Keep fallback curated list
     }
-    el.catalogCountStat.textContent = String(state.catalog.length);
+    el.catalogBadge.textContent = t("catalogBadge", state.catalog.length);
   }
 
   // ---------- Lineup & Presets ----------
   function applyPreset(preset) {
+    state.activePreset = preset;
     let picked = [];
     const freeList = state.catalog.filter((m) => m.tier === "free");
     const budgetList = state.catalog.filter((m) => m.tier === "budget");
     const flagshipList = state.catalog.filter((m) => m.tier === "flagship");
 
-    if (preset === "free") {
-      picked = freeList.slice(0, 5);
-    } else if (preset === "budget") {
-      picked = budgetList.slice(0, 5);
-    } else if (preset === "flagship") {
-      picked = flagshipList.slice(0, 4);
-    } else if (preset === "mixed") {
-      picked = [
-        ...freeList.slice(0, 2),
-        ...budgetList.slice(0, 2),
-        ...flagshipList.slice(0, 1)
-      ];
-    } else if (preset === "ollama") {
-      picked = state.ollamaModels.slice(0, 5);
-    }
+    if (preset === "free") picked = freeList.slice(0, 5);
+    else if (preset === "budget") picked = budgetList.slice(0, 5);
+    else if (preset === "flagship") picked = flagshipList.slice(0, 4);
+    else if (preset === "mixed") picked = [...freeList.slice(0, 2), ...budgetList.slice(0, 2), ...flagshipList.slice(0, 1)];
+    else if (preset === "ollama") picked = state.ollamaModels.slice(0, 5);
     if (!picked.length) picked = state.catalog.slice(0, 5);
 
     state.lineup = picked.map((m) => ({ id: m.id, paused: false }));
@@ -551,14 +492,18 @@
       c.classList.toggle("active", c.dataset.preset === preset);
     });
     renderLineup();
-    if (!el.pickerPanel.hidden) renderPicker();
+    if (!el.lineupDrawer.hidden) renderPicker();
   }
 
   function renderLineup() {
-    const activeCount = state.lineup.filter((x) => !x.paused).length;
-    el.lineupLabel.textContent = t("lineupLabel", activeCount);
-    el.lineupList.innerHTML = "";
+    const active = state.lineup.filter((x) => !x.paused);
+    const previewNames = active.slice(0, 3).map((x) => getModelById(x.id).name);
+    const extra = active.length > 3 ? ` +${active.length - 3}` : "";
+    el.lineupSummaryText.textContent = active.length
+      ? `${previewNames.join(", ")}${extra}`
+      : "0";
 
+    el.lineupList.innerHTML = "";
     state.lineup.forEach((entry, idx) => {
       const m = getModelById(entry.id);
       const pill = document.createElement("div");
@@ -567,7 +512,6 @@
       const tog = document.createElement("button");
       tog.type = "button";
       tog.className = "icon-btn";
-      tog.title = entry.paused ? "Activate" : "Pause";
       tog.textContent = entry.paused ? "⏸" : "▶";
       tog.addEventListener("click", () => {
         entry.paused = !entry.paused;
@@ -580,41 +524,26 @@
       name.title = m.id;
 
       const price = document.createElement("span");
-      const pText = formatPrice(m);
       price.className = "model-pill-price" + (m.tier === "free" || m.tier === "local" ? " free" : "");
-      price.textContent = pText;
+      price.textContent = formatPrice(m);
 
       const rm = document.createElement("button");
       rm.type = "button";
       rm.className = "icon-btn remove";
       rm.textContent = "✕";
       rm.disabled = state.lineup.length <= 1;
-      rm.title = "Remove";
       rm.addEventListener("click", () => {
         if (state.lineup.length <= 1) { showToast(t("toastMinModels")); return; }
         state.lineup.splice(idx, 1);
+        state.activePreset = null;
+        document.querySelectorAll("#presetGroup .chip").forEach((c) => c.classList.remove("active"));
         renderLineup();
-        if (!el.pickerPanel.hidden) renderPicker();
+        renderPicker();
       });
 
       pill.append(tog, name, price, rm);
       el.lineupList.appendChild(pill);
     });
-
-    if (state.lineup.length < MAX_MODELS) {
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "btn btn-secondary btn-sm";
-      addBtn.textContent = t("addModel");
-      addBtn.addEventListener("click", () => {
-        el.pickerPanel.hidden = !el.pickerPanel.hidden;
-        if (!el.pickerPanel.hidden) {
-          renderPicker();
-          el.pickerSearch.focus();
-        }
-      });
-      el.lineupList.appendChild(addBtn);
-    }
   }
 
   function renderPicker() {
@@ -649,6 +578,8 @@
           if (state.lineup.length >= MAX_MODELS) { showToast(t("toastMaxModels")); return; }
           state.lineup.push({ id: m.id, paused: false });
         }
+        state.activePreset = null;
+        document.querySelectorAll("#presetGroup .chip").forEach((c) => c.classList.remove("active"));
         renderLineup();
         renderPicker();
       });
@@ -656,7 +587,7 @@
     }
   }
 
-  // ---------- Model Execution (Demo / OpenRouter Direct CORS / Local Python Bridge) ----------
+  // ---------- Model Execution ----------
   function pickDemoAnswer(prompt, profileIdx) {
     const profiles = window.ARENA_DATA.demoProfiles;
     const p = profiles[profileIdx % profiles.length];
@@ -677,11 +608,8 @@
   async function callSingleModel(model, question, profileIdx) {
     const start = performance.now();
 
-    // 1. Local Ollama via Python server bridge
     if (model.id.startsWith("ollama/")) {
-      if (!state.serverLocal) {
-        throw new Error("Local Ollama models require running python3 model_arena_web.py locally.");
-      }
+      if (!state.serverLocal) throw new Error("Local Ollama requires running python3 model_arena_web.py locally.");
       const r = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -689,28 +617,16 @@
       });
       const data = await r.json();
       if (!r.ok || data.error) throw new Error(data.error || `HTTP ${r.status}`);
-      return {
-        text: data.text,
-        sec: data.sec ?? (performance.now() - start) / 1000,
-        cost: 0,
-        tokens: data.tokens || ""
-      };
+      return { text: data.text, sec: data.sec ?? (performance.now() - start) / 1000, cost: 0, tokens: data.tokens || "" };
     }
 
-    // 2. Demo Mode simulation (zero key)
     if (isDemoMode()) {
       const sim = pickDemoAnswer(question, profileIdx);
       await new Promise((res) => setTimeout(res, sim.delay));
       const cost = model.pin != null ? (sim.pinTok / 1e6) * model.pin + (sim.poutTok / 1e6) * model.pout : 0;
-      return {
-        text: sim.text,
-        sec: sim.delay / 1000,
-        cost,
-        tokens: `${sim.pinTok}→${sim.poutTok} tok`
-      };
+      return { text: sim.text, sec: sim.delay / 1000, cost, tokens: `${sim.pinTok}→${sim.poutTok} tok` };
     }
 
-    // 3. Local server proxy (when running local Python with .env key & no browser key)
     if (!state.apiKey && state.serverHasKey) {
       const r = await fetch("/api/ask", {
         method: "POST",
@@ -719,15 +635,9 @@
       });
       const data = await r.json();
       if (!r.ok || data.error) throw new Error(data.error || `HTTP ${r.status}`);
-      return {
-        text: data.text,
-        sec: data.sec ?? (performance.now() - start) / 1000,
-        cost: data.cost ?? 0,
-        tokens: data.tokens || ""
-      };
+      return { text: data.text, sec: data.sec ?? (performance.now() - start) / 1000, cost: data.cost ?? 0, tokens: data.tokens || "" };
     }
 
-    // 4. Direct BYOK call from browser → OpenRouter (CORS-enabled)
     const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -746,17 +656,11 @@
     });
 
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const msg = data?.error?.message || `HTTP ${r.status}`;
-      throw new Error(msg);
-    }
+    if (!r.ok) throw new Error(data?.error?.message || `HTTP ${r.status}`);
 
     const choice = data.choices && data.choices[0];
     let text = choice?.message?.content;
-    if (!text) {
-      const reason = choice?.finish_reason || "empty response";
-      text = `[Model returned no text — finish_reason: ${reason}]`;
-    }
+    if (!text) text = `[Model returned no text — finish_reason: ${choice?.finish_reason || "empty"}]`;
 
     const pinTok = data.usage?.prompt_tokens || 0;
     const poutTok = data.usage?.completion_tokens || 0;
@@ -764,13 +668,7 @@
     if (model.pin != null && model.pout != null) {
       cost = (pinTok / 1_000_000) * model.pin + (poutTok / 1_000_000) * model.pout;
     }
-
-    return {
-      text: text.trim(),
-      sec: (performance.now() - start) / 1000,
-      cost,
-      tokens: pinTok || poutTok ? `${pinTok}→${poutTok} tok` : ""
-    };
+    return { text: text.trim(), sec: (performance.now() - start) / 1000, cost, tokens: pinTok || poutTok ? `${pinTok}→${poutTok} tok` : "" };
   }
 
   function shuffle(arr) {
@@ -785,6 +683,7 @@
   async function runBattle(question, { blind = false } = {}) {
     const active = state.lineup.filter((x) => !x.paused).map((x) => getModelById(x.id));
     if (!active.length) {
+      el.resultsSection.hidden = false;
       el.statusLine.textContent = t("statusNoActive");
       return;
     }
@@ -810,8 +709,9 @@
       expanded: false
     }));
 
-    el.emptyState.hidden = true;
-    el.resultsList.hidden = false;
+    el.lineupDrawer.hidden = true;
+    updateCustomizeLabel();
+    el.resultsSection.hidden = false;
     el.sortControls.hidden = false;
     el.runPromptBtn.disabled = true;
     el.runPromptBtn.textContent = t("running");
@@ -837,7 +737,6 @@
         if (state.runId !== myRunId) return;
         entry.status = "error";
         entry.error = err.message || String(err);
-        entry.sec = null;
       } finally {
         if (state.runId !== myRunId) return;
         doneCount++;
@@ -852,12 +751,9 @@
     state.isRunning = false;
     el.runPromptBtn.disabled = false;
     el.runPromptBtn.textContent = t("runArena");
-    if (state.quiz.active) {
-      el.quizNextBtn.disabled = false;
-    }
+    if (state.quiz.active) el.quizNextBtn.disabled = false;
   }
 
-  // ---------- Results Rendering ----------
   function isBlindActive() {
     if (state.quiz.active && !state.quiz.finished) return true;
     if (state.mode === "open" && state.blindOpen && !state.revealedOpen) return true;
@@ -871,18 +767,9 @@
       if (b.status === "pending" && a.status !== "pending") return -1;
       if (a.status === "error" && b.status !== "error") return 1;
       if (b.status === "error" && a.status !== "error") return -1;
-
-      if (state.sortBy === "vote") {
-        if (a.voted !== b.voted) return a.voted ? -1 : 1;
-      }
-      if (state.sortBy === "cost") {
-        const ca = a.cost ?? 999;
-        const cb = b.cost ?? 999;
-        if (ca !== cb) return ca - cb;
-      }
-      const sa = a.sec ?? 9999;
-      const sb = b.sec ?? 9999;
-      return sa - sb;
+      if (state.sortBy === "vote" && a.voted !== b.voted) return a.voted ? -1 : 1;
+      if (state.sortBy === "cost" && (a.cost ?? 999) !== (b.cost ?? 999)) return (a.cost ?? 999) - (b.cost ?? 999);
+      return (a.sec ?? 9999) - (b.sec ?? 9999);
     });
     return list;
   }
@@ -899,10 +786,8 @@
 
       const isRanked = r.status === "done";
       if (isRanked) rankCounter++;
-      const rankMark = !isRanked ? "—" : (rankCounter === 1 ? "01" : rankCounter === 2 ? "02" : rankCounter === 3 ? "03" : `0${rankCounter}`);
-
+      const rankMark = !isRanked ? "--" : `0${rankCounter}`;
       const displayName = blind ? t("contender", r.aliasLetter) : r.model.name;
-      const displayId = blind ? "Identity hidden until reveal" : r.model.id;
       const isFreeOrLocal = r.model.tier === "free" || r.model.tier === "local";
 
       const meta = document.createElement("div");
@@ -910,14 +795,13 @@
       meta.innerHTML = `
         <div class="result-rank-row">
           <span class="rank-badge">${rankMark}</span>
-          <span class="result-model-name">${escapeHtml(displayName)}</span>
+          <span class="result-model-name" title="${blind ? "" : escapeHtml(r.model.id)}">${escapeHtml(displayName)}</span>
         </div>
-        <div class="result-model-id">${escapeHtml(displayId)}</div>
         <div class="metrics-grid">
           <span class="metric-chip speed">${r.sec != null ? r.sec.toFixed(2) + "s" : "—"}</span>
           ${!blind ? `<span class="metric-chip ${isFreeOrLocal ? "free" : ""}">${escapeHtml(formatCost(r.cost, isFreeOrLocal))}</span>` : ""}
-          ${r.tokens ? `<span class="metric-chip">${escapeHtml(r.tokens)}</span>` : ""}
         </div>
+        ${r.tokens ? `<div class="result-tech-meta">${escapeHtml(r.tokens)}</div>` : ""}
       `;
 
       if (r.status === "done") {
@@ -939,8 +823,8 @@
 
       const bodyWrap = document.createElement("div");
       bodyWrap.className = "result-body-wrap";
-
       const body = document.createElement("div");
+
       if (r.status === "pending") {
         body.className = "result-body pending pulse-dots";
         body.textContent = t("thinking");
@@ -956,10 +840,7 @@
           expBtn.type = "button";
           expBtn.className = "expand-btn";
           expBtn.textContent = r.expanded ? t("collapse") : t("expand");
-          expBtn.addEventListener("click", () => {
-            r.expanded = !r.expanded;
-            renderResults();
-          });
+          expBtn.addEventListener("click", () => { r.expanded = !r.expanded; renderResults(); });
           bodyWrap.append(body, expBtn);
         }
       }
@@ -970,7 +851,7 @@
     }
   }
 
-  // ---------- Mode Switching & Blind Quiz Flow ----------
+  // ---------- Mode Switching & Quiz ----------
   function setMode(mode) {
     state.mode = mode;
     el.modeOpenBtn.classList.toggle("active", mode === "open");
@@ -979,14 +860,10 @@
     el.quizModeSection.hidden = mode !== "quiz";
     el.podiumPanel.hidden = !(mode === "quiz" && state.quiz.finished);
 
-    if (mode === "quiz" && !state.quiz.active && !state.quiz.finished) {
-      el.resultsList.hidden = true;
-      el.sortControls.hidden = true;
-      el.emptyState.hidden = true;
-      el.statusLine.textContent = "";
-    } else if (mode === "open" && !state.results.length) {
-      el.emptyState.hidden = false;
-      el.statusLine.textContent = t("statusReady");
+    if (mode === "quiz" && !state.quiz.active) {
+      el.resultsSection.hidden = true;
+    } else if (mode === "open") {
+      el.resultsSection.hidden = !state.results.length;
     }
   }
 
@@ -1028,8 +905,7 @@
     el.quizNextBtn.disabled = true;
     updateQuizBar();
     const pack = getActivePack();
-    const q = (pack[state.lang] || pack.en).questions[0];
-    await runBattle(q, { blind: true });
+    await runBattle((pack[state.lang] || pack.en).questions[0], { blind: true });
   }
 
   async function advanceQuizRound() {
@@ -1047,9 +923,7 @@
       state.quiz.active = false;
       state.quiz.finished = true;
       el.quizActiveBar.hidden = true;
-      el.resultsList.hidden = true;
-      el.sortControls.hidden = true;
-      el.statusLine.textContent = "";
+      el.resultsSection.hidden = true;
       renderPodium();
     }
   }
@@ -1058,22 +932,13 @@
     const map = new Map();
     for (const round of state.quiz.roundsData) {
       for (const r of round) {
-        if (!map.has(r.model.id)) {
-          map.set(r.model.id, { model: r.model, votes: 0, totalSec: 0, count: 0, totalCost: 0 });
-        }
+        if (!map.has(r.model.id)) map.set(r.model.id, { model: r.model, votes: 0, totalSec: 0, count: 0, totalCost: 0 });
         const st = map.get(r.model.id);
         if (r.voted) st.votes++;
-        if (r.status === "done" && r.sec != null) {
-          st.totalSec += r.sec;
-          st.count++;
-          st.totalCost += r.cost || 0;
-        }
+        if (r.status === "done" && r.sec != null) { st.totalSec += r.sec; st.count++; st.totalCost += r.cost || 0; }
       }
     }
-    const rows = [...map.values()].map((s) => ({
-      ...s,
-      avgSec: s.count ? s.totalSec / s.count : 999
-    }));
+    const rows = [...map.values()].map((s) => ({ ...s, avgSec: s.count ? s.totalSec / s.count : 999 }));
     rows.sort((a, b) => (b.votes - a.votes) || (a.avgSec - b.avgSec));
     return rows;
   }
@@ -1083,18 +948,14 @@
     const qualityWinner = rows.find((r) => r.votes > 0);
     const fastest = [...rows].filter((r) => r.count > 0).sort((a, b) => a.avgSec - b.avgSec)[0];
     const bestValue = [...rows].filter((r) => r.count > 0).sort((a, b) => {
-      const scoreA = (a.votes + 0.5) / (a.totalCost + 0.0001);
-      const scoreB = (b.votes + 0.5) / (b.totalCost + 0.0001);
-      return scoreB - scoreA;
+      return ((b.votes + 0.5) / (b.totalCost + 0.0001)) - ((a.votes + 0.5) / (a.totalCost + 0.0001));
     })[0];
 
     el.podiumPanel.hidden = false;
     el.podiumPanel.innerHTML = `
       <div class="podium-header">
-        <div>
-          <div class="hero-kicker">${escapeHtml(t("podiumKicker"))}</div>
-          <h2>${escapeHtml(t("podiumTitle"))}</h2>
-        </div>
+        <div class="hero-kicker">${escapeHtml(t("podiumKicker"))}</div>
+        <h2>${escapeHtml(t("podiumTitle"))}</h2>
       </div>
       <div class="podium-awards">
         <div class="award-block">
@@ -1152,7 +1013,7 @@
     });
   }
 
-  // ---------- Exports (Markdown + Shareable 1200x630 PNG Card) ----------
+  // ---------- Exports ----------
   function copyCurrentMarkdown() {
     const blind = isBlindActive();
     const lines = [
@@ -1192,7 +1053,6 @@
     canvas.height = 630;
     const ctx = canvas.getContext("2d");
 
-    // Retro AI Kitchen pixel-bordered card (#120a06 / #b5651d / #f59e0b / #e9cfa0)
     ctx.fillStyle = "#120a06";
     ctx.fillRect(0, 0, 1200, 630);
     ctx.fillStyle = "#000000";
@@ -1203,7 +1063,6 @@
     ctx.lineWidth = 4;
     ctx.strokeRect(28, 28, 1136, 566);
 
-    // Kicker & Title
     ctx.fillStyle = "#f59e0b";
     ctx.font = "400 18px 'Press Start 2P', monospace";
     ctx.fillText("MODEL ARENA :: BLIND QUIZ PODIUM", 64, 92);
@@ -1212,10 +1071,8 @@
     ctx.font = "400 34px 'VT323', monospace";
     ctx.fillText("Which AI actually earned the vote?", 64, 144);
 
-    // Table rows
-    const top = rows.slice(0, 5);
     let y = 222;
-    top.forEach((r, i) => {
+    rows.slice(0, 5).forEach((r, i) => {
       ctx.fillStyle = "#000000";
       ctx.fillRect(68, y - 32, 1064, 54);
       ctx.fillStyle = i === 0 ? "#2a180b" : "#0c0704";
@@ -1244,7 +1101,6 @@
       y += 68;
     });
 
-    // Footer
     ctx.fillStyle = "#f59e0b";
     ctx.font = "400 24px 'VT323', monospace";
     ctx.fillText("Want these models to debate each other live?  ->  kitchen.voxel3ds.com", 64, 566);
@@ -1268,20 +1124,20 @@
     });
 
     el.themeToggleBtn.addEventListener("click", () => {
-      state.theme = state.theme === "light" ? "dark" : "light";
+      state.theme = state.theme === "dark" ? "light" : "dark";
       localStorage.setItem(STORAGE_KEY_THEME, state.theme);
       applyTheme();
     });
 
-    const toggleDrawer = (open) => {
+    const toggleKeyDrawer = (open) => {
       el.keyDrawer.hidden = !open;
       el.keyToggleBtn.setAttribute("aria-expanded", String(open));
       if (open) el.keyInput.focus();
     };
 
-    el.keyToggleBtn.addEventListener("click", () => toggleDrawer(el.keyDrawer.hidden));
-    el.closeDrawerBtn.addEventListener("click", () => toggleDrawer(false));
-    el.demoAddKeyBtn.addEventListener("click", () => toggleDrawer(true));
+    el.keyToggleBtn.addEventListener("click", () => toggleKeyDrawer(el.keyDrawer.hidden));
+    el.closeDrawerBtn.addEventListener("click", () => toggleKeyDrawer(false));
+    el.demoAddKeyBtn.addEventListener("click", () => toggleKeyDrawer(true));
 
     el.keyForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1291,7 +1147,7 @@
       localStorage.setItem(STORAGE_KEY_API, val);
       el.keyInput.value = "";
       updateKeyStatusUI();
-      toggleDrawer(false);
+      toggleKeyDrawer(false);
       showToast(t("toastKeySaved"));
     });
 
@@ -1303,10 +1159,20 @@
       showToast(t("toastKeyCleared"));
     });
 
+    el.customizeLineupBtn.addEventListener("click", () => {
+      const opening = el.lineupDrawer.hidden;
+      el.lineupDrawer.hidden = !opening;
+      el.customizeLineupBtn.setAttribute("aria-expanded", String(opening));
+      updateCustomizeLabel();
+      if (opening) {
+        renderPicker();
+        el.pickerSearch.focus();
+      }
+    });
+
     el.presetGroup.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-preset]");
-      if (!btn) return;
-      applyPreset(btn.dataset.preset);
+      if (btn) applyPreset(btn.dataset.preset);
     });
 
     el.pickerFilters.addEventListener("click", (e) => {
@@ -1322,28 +1188,14 @@
       renderPicker();
     });
 
-    el.closePickerBtn.addEventListener("click", () => { el.pickerPanel.hidden = true; });
-
-    const insertRandomAndOptionallyRun = (autoRun) => {
+    el.randomPromptBtn.addEventListener("click", () => {
       const pool = window.ARENA_DATA.randomPrompts[state.lang] || window.ARENA_DATA.randomPrompts.en;
       const pick = pool[Math.floor(Math.random() * pool.length)];
       el.promptInput.value = pick;
-      if (autoRun) runBattle(pick, { blind: state.blindOpen });
-      else el.promptInput.focus();
-    };
-
-    el.randomPromptBtn.addEventListener("click", () => insertRandomAndOptionallyRun(false));
-    el.emptyQuickBtn.addEventListener("click", () => insertRandomAndOptionallyRun(true));
-    el.demoTryBtn.addEventListener("click", () => {
-      setMode("open");
-      const firstQ = (window.ARENA_DATA.quizPacks[0][state.lang] || window.ARENA_DATA.quizPacks[0].en).questions[0];
-      el.promptInput.value = firstQ;
-      runBattle(firstQ, { blind: state.blindOpen });
+      el.promptInput.focus();
     });
 
-    el.blindToggle.addEventListener("change", () => {
-      state.blindOpen = el.blindToggle.checked;
-    });
+    el.blindToggle.addEventListener("change", () => { state.blindOpen = el.blindToggle.checked; });
 
     el.revealBtn.addEventListener("click", () => {
       state.revealedOpen = true;
@@ -1368,9 +1220,7 @@
       state.quiz = { active: false, packId: null, round: 0, roundsData: [], finished: false };
       el.quizActiveBar.hidden = true;
       el.quizSetup.hidden = false;
-      el.resultsList.hidden = true;
-      el.sortControls.hidden = true;
-      el.statusLine.textContent = "";
+      el.resultsSection.hidden = true;
     });
 
     el.quizNextBtn.addEventListener("click", () => advanceQuizRound());
@@ -1387,7 +1237,6 @@
   }
 
   // ---------- Init ----------
-  applyTheme();
   applyPreset("free");
   applyI18n();
   wireEvents();
