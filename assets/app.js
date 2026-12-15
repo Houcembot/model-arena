@@ -591,14 +591,15 @@
   function pickDemoAnswer(prompt, profileIdx) {
     const profiles = window.ARENA_DATA.demoProfiles;
     const p = profiles[profileIdx % profiles.length];
+    const bank = (p.answers && p.answers[state.lang]) || p.answers.en || p.answers;
     const low = prompt.toLowerCase();
-    let text = p.answers.generic;
+    let text = bank.generic;
     if (low.includes("bat") || low.includes("raquette") || low.includes("1.10") || low.includes("1,10")) {
-      text = p.answers.bat;
+      text = bank.bat;
     } else if (low.includes("range(len(") || low.includes("bug") || low.includes("indexerror")) {
-      text = p.answers.bug;
+      text = bank.bug;
     } else if (low.includes("https") || low.includes("shop") || low.includes("commerçant")) {
-      text = p.answers.https;
+      text = bank.https;
     }
     const [minMs, maxMs] = p.delayMs;
     const delay = Math.round(minMs + Math.random() * (maxMs - minMs));

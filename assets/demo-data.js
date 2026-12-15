@@ -131,61 +131,101 @@ window.ARENA_DATA = {
     }
   ],
 
-  // Realistic simulated answers for Demo Mode (matched by index/profile so every lineup works smoothly)
+  // Realistic simulated answers for Demo Mode (EN + FR)
   demoProfiles: [
     {
-      delayMs: [780, 1350],
+      delayMs: [780, 1280],
       tokens: [34, 72],
       style: "concise",
       answers: {
-        bat: "The ball costs **$0.05**.\n\n- Let ball = `x`, bat = `x + 1.00`\n- `2x + 1.00 = 1.10` → `x = 0.05` (bat is `$1.05`).",
-        bug: "Accessing `arr[i + 1]` throws an `IndexError` on the last iteration.\n\n```python\nfor i in range(len(arr) - 1):\n    print(arr[i + 1])\n```",
-        https: "HTTPS encrypts data between your customer's browser and your store so nobody on the network can read passwords or card details. It also proves your site is genuine, avoiding scary browser warnings. That trust directly protects your sales.",
-        generic: "**Direct take:** Here is a crisp, structured answer focused on practical tradeoffs.\n\n- **Core point**: start with the simplest working baseline before optimizing.\n- **Watch out for**: hidden edge cases when scaling from 1 to 100 inputs.\n- **Next step**: measure latency and accuracy on your real prompts, not synthetic benchmarks."
+        en: {
+          bat: "The ball costs **$0.05**.\n\n- Let ball = `x`, bat = `x + 1.00`\n- `2x + 1.00 = 1.10` → `x = 0.05` (bat is `$1.05`).",
+          bug: "Accessing `arr[i + 1]` throws an `IndexError` on the last iteration.\n\n```python\nfor i in range(len(arr) - 1):\n    print(arr[i + 1])\n```",
+          https: "HTTPS encrypts data between your customer's browser and your store so nobody on the network can read passwords or card details. It also proves your site is genuine, avoiding scary browser warnings. That trust directly protects your sales.",
+          generic: "**Direct take:** Here is a crisp, structured answer focused on practical tradeoffs.\n\n- **Core point**: start with the simplest working baseline before optimizing.\n- **Watch out for**: hidden edge cases when scaling from 1 to 100 inputs.\n- **Next step**: measure latency and accuracy on your real prompts, not synthetic benchmarks."
+        },
+        fr: {
+          bat: "La balle coûte **0,05 €** (5 centimes).\n\n- Balle = `x`, raquette = `x + 1,00`\n- `2x + 1,00 = 1,10` → `x = 0,05 €` (et la raquette coûte `1,05 €`).",
+          bug: "L'accès `arr[i + 1]` déclenche une `IndexError` sur le dernier élément.\n\n```python\nfor i in range(len(arr) - 1):\n    print(arr[i + 1])\n```",
+          https: "Le HTTPS chiffre les échanges entre le navigateur du client et votre boutique : personne sur le réseau ne peut lire les mots de passe ni les cartes bancaires. Il prouve aussi que le site est authentique et évite l'alerte rouge du navigateur. Sans ça, les clients partent.",
+          generic: "**Réponse directe :**\n\n- **Essentiel** : partir de la version la plus simple qui fonctionne avant d'optimiser.\n- **Point de vigilance** : vérifier les cas limites dès la mise en pratique.\n- **Action** : mesurer vitesse et pertinence sur vos vrais cas d'usage."
+        }
       }
     },
     {
-      delayMs: [1150, 1950],
+      delayMs: [1100, 1750],
       tokens: [38, 118],
       style: "thorough",
       answers: {
-        bat: "**$0.05** (5 cents).\n\nIf the ball were $0.10, the bat ($1.00 more) would be $1.10, making the total $1.20. Solving `b + (b + 1.00) = 1.10` gives `b = $0.05` and bat = `$1.05`.",
-        bug: "**Root cause:** Off-by-one out-of-bounds index when `i == len(arr) - 1`.\n\n```python\n# Option 1: iterate from index 1\nfor item in arr[1:]:\n    print(item)\n```\nIterating the slice directly avoids manual index arithmetic altogether.",
-        https: "Think of HTTPS as a **sealed envelope with an ID stamp**:\n\n1. **Privacy**: card numbers and logins are scrambled in transit.\n2. **Authenticity**: customers know they are truly on your shop, not a lookalike.\n3. **Visibility**: browsers flag non-HTTPS sites as *Not Secure*, which hurts trust and Google ranking.",
-        generic: "Here is a structured breakdown covering both fundamentals and edge cases:\n\n1. **Definition**: isolate the single variable that actually drives user-perceived quality.\n2. **Practical example**: compare real inputs side-by-side before locking in a vendor.\n3. **Tradeoff**: cheaper models often match flagships on clear, well-scoped prompts—test before paying 20× more."
+        en: {
+          bat: "**$0.05** (5 cents).\n\nIf the ball were $0.10, the bat ($1.00 more) would be $1.10, making the total $1.20. Solving `b + (b + 1.00) = 1.10` gives `b = $0.05` and bat = `$1.05`.",
+          bug: "**Root cause:** Off-by-one out-of-bounds index when `i == len(arr) - 1`.\n\n```python\n# Option 1: iterate from index 1\nfor item in arr[1:]:\n    print(item)\n```\nIterating the slice directly avoids manual index arithmetic altogether.",
+          https: "Think of HTTPS as a **sealed envelope with an ID stamp**:\n\n1. **Privacy**: card numbers and logins are scrambled in transit.\n2. **Authenticity**: customers know they are truly on your shop, not a lookalike.\n3. **Visibility**: browsers flag non-HTTPS sites as *Not Secure*, which hurts trust and Google ranking.",
+          generic: "Here is a structured breakdown covering both fundamentals and edge cases:\n\n1. **Definition**: isolate the single variable that actually drives user-perceived quality.\n2. **Practical example**: compare real inputs side-by-side before locking in a vendor.\n3. **Tradeoff**: cheaper models often match flagships on clear, well-scoped prompts—test before paying 20× more."
+        },
+        fr: {
+          bat: "**0,05 €** (5 centimes).\n\nSi la balle coûtait 0,10 €, la raquette (1 € de plus) coûterait 1,10 €, soit 1,20 € au total. En posant `b + (b + 1) = 1,10`, on obtient `b = 0,05 €` et la raquette = `1,05 €`.",
+          bug: "**Cause :** dépassement d'indice (*off-by-one*) quand `i == len(arr) - 1`.\n\n```python\nfor item in arr[1:]:\n    print(item)\n```\nParcourir la tranche directement évite toute erreur d'index.",
+          https: "Voyez le HTTPS comme une **enveloppe scellée avec cachet officiel** :\n\n1. **Confidentialité** : paiements et identifiants sont illisibles en transit.\n2. **Authenticité** : vos clients savent qu'ils sont bien sur votre boutique.\n3. **Confiance** : les navigateurs affichent *Non sécurisé* sans HTTPS, ce qui fait fuir les acheteurs.",
+          generic: "Analyse structurée :\n\n1. **Clarté** : isoler le critère qui fait vraiment la différence sur votre besoin.\n2. **Comparaison réelle** : tester plusieurs modèles côte à côte avant de choisir un abonnement.\n3. **Rapport coût/qualité** : sur des prompts bien cadrés, un modèle gratuit ou économique rivalise souvent avec un modèle 20× plus cher."
+        }
       }
     },
     {
-      delayMs: [650, 1100],
+      delayMs: [640, 1020],
       tokens: [31, 58],
       style: "fast",
       answers: {
-        bat: "The ball costs **$0.05** and the bat costs **$1.05** (`$1.05 - $0.05 = $1.00`, sum = `$1.10`).",
-        bug: "`arr[i + 1]` overflows on the final element. Fix: `for x in arr[1:]: print(x)`.",
-        https: "HTTPS locks customer traffic so hackers on public Wi-Fi cannot steal data. It verifies your store's identity and removes browser security warnings. Without it, shoppers bounce.",
-        generic: "Fast summary:\n\n- **What matters**: clarity over verbosity.\n- **Rule of thumb**: verify output structure automatically.\n- **Bottom line**: pick the fastest model that passes your exact test cases."
+        en: {
+          bat: "The ball costs **$0.05** and the bat costs **$1.05** (`$1.05 - $0.05 = $1.00`, sum = `$1.10`).",
+          bug: "`arr[i + 1]` overflows on the final element. Fix: `for x in arr[1:]: print(x)`.",
+          https: "HTTPS locks customer traffic so hackers on public Wi-Fi cannot steal data. It verifies your store's identity and removes browser security warnings. Without it, shoppers bounce.",
+          generic: "Fast summary:\n\n- **What matters**: clarity over verbosity.\n- **Rule of thumb**: verify output structure automatically.\n- **Bottom line**: pick the fastest model that passes your exact test cases."
+        },
+        fr: {
+          bat: "La balle coûte **0,05 €** et la raquette **1,05 €** (`1,05 - 0,05 = 1,00 €`, total = `1,10 €`).",
+          bug: "`arr[i + 1]` déborde au dernier tour. Correctif : `for x in arr[1:]: print(x)`.",
+          https: "Le HTTPS protège les données clients sur Wi-Fi public, vérifie l'identité de votre boutique et supprime l'alerte de sécurité Chrome. Indispensable pour vendre.",
+          generic: "En bref :\n\n- **Priorité** : clarté plutôt que blabla.\n- **Méthode** : juger à l'aveugle sans biais de marque.\n- **Résultat** : garder le modèle le plus rapide qui passe vos vrais tests."
+        }
       }
     },
     {
-      delayMs: [1550, 2550],
+      delayMs: [1450, 2200],
       tokens: [40, 145],
       style: "analytical",
       answers: {
-        bat: "Let `x` be the price of the ball.\n\n- Equation: `x + (x + 1.00) = 1.10`\n- `2x = 0.10` → **`x = $0.05`**\n\nCheck: `$0.05 + $1.05 = $1.10`, and `$1.05 - $0.05 = $1.00`.",
-        bug: "When `i` reaches `len(arr) - 1`, `i + 1` equals `len(arr)`, which is out of bounds and raises `IndexError`.\n\n```python\nfor i in range(len(arr) - 1):\n    print(arr[i + 1])\n```\nIf you don't need the index, `for val in arr[1:]: print(val)` is cleaner and safe even on empty lists.",
-        https: "HTTPS protects your shop in three ways:\n\n- **Encryption**: prevents eavesdropping on checkout and login forms.\n- **Integrity**: stops third parties from injecting ads or tampering with pages.\n- **Trust & SEO**: modern browsers warn visitors away from plain HTTP sites.",
-        generic: "Breaking this down by decision criteria:\n\n- **Accuracy**: does the model follow every constraint (length, format, edge cases)?\n- **Cost efficiency**: calculate real per-request cost, not just headline `/1M` token prices.\n- **Latency**: sub-2s responses feel interactive; >5s feels sluggish in user-facing apps."
+        en: {
+          bat: "Let `x` be the price of the ball.\n\n- Equation: `x + (x + 1.00) = 1.10`\n- `2x = 0.10` → **`x = $0.05`**\n\nCheck: `$0.05 + $1.05 = $1.10`, and `$1.05 - $0.05 = $1.00`.",
+          bug: "When `i` reaches `len(arr) - 1`, `i + 1` equals `len(arr)`, which is out of bounds and raises `IndexError`.\n\n```python\nfor i in range(len(arr) - 1):\n    print(arr[i + 1])\n```\nIf you don't need the index, `for val in arr[1:]: print(val)` is cleaner and safe even on empty lists.",
+          https: "HTTPS protects your shop in three ways:\n\n- **Encryption**: prevents eavesdropping on checkout and login forms.\n- **Integrity**: stops third parties from injecting ads or tampering with pages.\n- **Trust & SEO**: modern browsers warn visitors away from plain HTTP sites.",
+          generic: "Breaking this down by decision criteria:\n\n- **Accuracy**: does the model follow every constraint (length, format, edge cases)?\n- **Cost efficiency**: calculate real per-request cost, not just headline `/1M` token prices.\n- **Latency**: sub-2s responses feel interactive; >5s feels sluggish in user-facing apps."
+        },
+        fr: {
+          bat: "Soit `x` le prix de la balle.\n\n- Équation : `x + (x + 1,00) = 1,10`\n- `2x = 0,10` → **`x = 0,05 €`**\n\nVérification : `0,05 € + 1,05 € = 1,10 €`, avec exactement `1,00 €` d'écart.",
+          bug: "Quand `i` atteint `len(arr) - 1`, `i + 1` vaut `len(arr)` (hors limites → `IndexError`).\n\n```python\nfor i in range(len(arr) - 1):\n    print(arr[i + 1])\n```\nSi l'indice est inutile, `for val in arr[1:]: print(val)` est plus propre et sûr même sur liste vide.",
+          https: "Le HTTPS sécurise votre boutique sur 3 plans :\n\n- **Chiffrement** : protège paniers, formulaires et mots de passe.\n- **Intégrité** : empêche toute modification de vos pages sur le réseau.\n- **Confiance & SEO** : rassure les clients et évite le déclassement Google.",
+          generic: "Grille de décision pragmatique :\n\n- **Précision** : le modèle respecte-t-il toutes les consignes sans halluciner ?\n- **Coût réel** : regarder le coût exact par requête, pas seulement le prix affiché par million de tokens.\n- **Latence** : sous 2 s c'est fluide ; au-delà de 5 s l'expérience utilisateur décroche."
+        }
       }
     },
     {
-      delayMs: [920, 1750],
+      delayMs: [900, 1550],
       tokens: [36, 94],
       style: "direct",
       answers: {
-        bat: "The ball is **5 cents ($0.05)** — intuitive answer $0.10 is a trap because $1.10 + $0.10 = $1.20.",
-        bug: "Off-by-one error: `i + 1` exceeds the last valid index `len(arr) - 1`. Use `for item in arr[1:]: print(item)` instead.",
-        https: "HTTPS puts a padlock on every visit to your store: payment info stays private, customers trust the link, and Chrome stops showing a red warning.",
-        generic: "Short answer:\n\n- Keep prompts specific and measurable.\n- Compare 3–5 models blindly so brand names don't bias your judgment.\n- Switch to a cheaper model once quality is indistinguishable."
+        en: {
+          bat: "The ball is **5 cents ($0.05)** — intuitive answer $0.10 is a trap because $1.10 + $0.10 = $1.20.",
+          bug: "Off-by-one error: `i + 1` exceeds the last valid index `len(arr) - 1`. Use `for item in arr[1:]: print(item)` instead.",
+          https: "HTTPS puts a padlock on every visit to your store: payment info stays private, customers trust the link, and Chrome stops showing a red warning.",
+          generic: "Short answer:\n\n- Keep prompts specific and measurable.\n- Compare 3–5 models blindly so brand names don't bias your judgment.\n- Switch to a cheaper model once quality is indistinguishable."
+        },
+        fr: {
+          bat: "La balle vaut **5 centimes (0,05 €)** — le piège classique est 0,10 €, qui donnerait 1,10 € + 0,10 € = 1,20 €.",
+          bug: "Erreur d'indice : `i + 1` dépasse `len(arr) - 1`. Remplacez par `for item in arr[1:]: print(item)`.",
+          https: "Le HTTPS met un cadenas sur chaque visite : les paiements restent privés, vos clients ont confiance et Chrome n'affiche plus d'alerte rouge.",
+          generic: "En pratique :\n\n- Testez avec des prompts précis et mesurables.\n- Comparez 3 à 5 modèles à l'aveugle pour éliminer le biais de marque.\n- Passez sur un modèle moins cher dès que la qualité est équivalente."
+        }
       }
     }
   ]
