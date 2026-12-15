@@ -1,52 +1,74 @@
 # Model Arena
 
-Petite page web locale pour **confronter plusieurs modèles LLM sur une même question**, en temps réel, avec leur **coût réel** et leur **vitesse**.
+**One prompt. Real speed. Exact cost.**
 
-## Lancer
+A free, lightweight, open-source web arena to compare and blind-test AI models side-by-side—free, budget, flagship, or local Ollama—in seconds.
+
+> **Little sibling of [AI Kitchen](https://kitchen.voxel3ds.com)** — Model Arena tests AI models solo on a single subject. When you want to put them around the same table and watch them debate each other live, head over to [AI Kitchen](https://kitchen.voxel3ds.com).
+
+---
+
+## Why Model Arena?
+
+- **Live OpenRouter Catalog (300+ models)** — Filter by `Free`, `Budget (<$0.50/1M)`, `Flagship`, or `Local (Ollama)`, or pick 1-click presets (`Free 5`, `Budget`, `David vs Goliath`).
+- **Two Modes**:
+  - **Open Prompt** — Ask any question (or roll 🎲 Random), stream answers in parallel, compare real latency & exact token cost, vote 👍 for the best answer, and optionally hide names (`Blind mode`).
+  - **Blind Quiz (3 rounds)** — Ready-made challenge packs (`Quick Mix`, `Coding & Precision`, `Reasoning Traps`, `Writing & Clarity`). Model names stay hidden (`Contender A/B/C…`) until the final **Podium Reveal** (Quality Winner, Fastest, Best Value).
+- **1-Click Shareable Results** — Copy clean Markdown tables or download a **1200×630 PNG Podium Card** ready for X, Reddit, or Discord.
+- **Zero-Friction Demo Mode** — Visitors without an API key can immediately test the full Open Prompt & Blind Quiz flow with built-in simulated battles.
+- **100% Static BYOK & Zero Dependencies** — Host directly on GitHub Pages / Cloudflare Pages with no build step, or run locally with Python 3 stdlib for **Ollama** support.
+- **Bilingual & Theme-Ready** — English / French toggle, Warm Light / Warm Dark themes.
+
+---
+
+## Privacy & API Key Safety
+
+- **Zero keys in this repository.**
+- In static web mode (GitHub Pages / Cloudflare Pages), your OpenRouter key is stored **strictly in your browser's `localStorage`** and sent directly from your browser to `https://openrouter.ai`. It never touches any third-party server.
+- In local Python mode, the server binds to `127.0.0.1:8765` by default and never exposes server-side keys to the frontend.
+
+---
+
+## Quick Start
+
+### Option 1 — Static Web (GitHub Pages / Cloudflare Pages)
+
+No build step required. Just publish the repository root (`index.html` + `assets/`) to GitHub Pages or Cloudflare Pages.
+
+1. Open the page.
+2. Try **Demo Mode** right away, or click **Demo Mode → Use My OpenRouter Key** and paste a free key from [openrouter.ai/keys](https://openrouter.ai/keys).
+
+### Option 2 — Local Server (with Ollama auto-detection)
+
+Requires Python 3.9+ (stdlib only, zero `pip install`):
 
 ```bash
-cd /media/max/Work/projets/model-arena
-python3 model_arena_web.py      # ou: ./start.sh
+git clone <your-repo-url>
+cd model-arena
+python3 model_arena_web.py
+# or: ./start.sh
 ```
 
-Puis ouvrir : http://localhost:8765
+Open **http://127.0.0.1:8765**.
 
-La clé OpenRouter est lue automatiquement depuis `~/.hermes/.env` (`OPENROUTER_API_KEY`).
-Les prix /1M tokens sont récupérés au démarrage depuis l'API OpenRouter.
+- If [Ollama](https://ollama.com) is running locally (`http://127.0.0.1:11434`), your installed models appear automatically under **Local Ollama**.
+- Optional: copy `.env.example` to `.env` to configure `OPENROUTER_API_KEY`, `HOST`, `PORT`, or `OLLAMA_HOST`. Never commit `.env`.
 
-## Fonctionnalités
+---
 
-- **Question en haut** → un bouton Lancer (ou Entrée) envoie la question à tous les modèles **actifs** en parallèle.
-- **Bouton 🎲 Random** → insère une question de test aléatoire (pool varié : raisonnement, code, JSON, français, maths) dans le champ, à lancer ou modifier.
-- **5 lignes par défaut**, chacune avec un menu déroulant **Nom — prix /1M (in/out)**.
-  - Bouton **＋ Ajouter un modèle** pour créer des lignes supplémentaires.
-  - Bouton **✕** par ligne pour supprimer (garde-fou : impossible de supprimer la dernière).
-- **▶ / ⏸ par ligne** : mettre un modèle en pause l'exclut du prochain envoi (économise la bande passante / les requêtes parallèles).
-- Colonnes : **Rang · Modèle · Prix /1M (in/out) · Coût · Vitesse · Réponse**.
-  - **Classement automatique** : dès qu'une réponse arrive, les lignes se réordonnent par vitesse (la plus rapide en haut), avec 🥇🥈🥉 pour le top 3.
-  - **Coût** = tokens réels renvoyés par OpenRouter × prix du modèle (calcul exact par requête).
-  - **Vitesse** = temps de réponse.
-  - **Réponse** = 3 phrases max + nombre de tokens (in+out).
+## En bref (Français)
 
-## Modèles dans le catalogue
+**Model Arena** est le petit frère open-source d'[AI Kitchen](https://kitchen.voxel3ds.com). Il permet de tester plusieurs modèles IA en parallèle sur une même question ou via un **Blind Quiz** en 3 manches (identités masquées jusqu'au podium final), avec vitesse réelle, coût exact en `$`, catalogue OpenRouter dynamique, détection locale Ollama et mode Démo sans clé.
 
-Free : Nemotron 3 Ultra / 3.5 Super VL / 3.5 Lightning, Particle-1, Gemma 4 31B.
-Payants cheap : DeepSeek V4.1 Flash 1017 ($0.02/$0.20), DeepSeek V4.1 Flash, GLM 5.3 / 5.3 Flash, Hy4 Flash, MiniMax M3.1 Flash / M4, Muse Spark 1.3 Contributor.
-Autres : Kimi K3.1 Pro ($0.25/$8.10), Gemini 4 Neon ($3/$15).
-Local : Qwen3 8B via Ollama.
+---
 
-Le catalogue se modifie dans `MODEL_CATALOG` (liste `(nom, id_openrouter)`).
+## Version History
 
-## Notes techniques
+- **`v1-local` (tag)** — Original frozen single-file Python version (2026-12-09).
+- **`v2` (current)** — Public open-source static web UI (BYOK + Demo Mode + Blind Quiz + Podium PNG export) + hardened local Python/Ollama bridge.
 
-- **100 % stdlib** Python (aucune dépendance à installer).
-- Serveur `ThreadingHTTPServer`, résultats streamés en **SSE** au fur et à mesure.
-- Les modèles sont appelés en parallèle (1 thread par modèle).
-- Si un modèle renvoie `content: null` (raisonnement/tool-call/refus vide), la case affiche un message clair au lieu de planter.
-- Réglages rapides en haut du fichier : `MODEL_CATALOG`, `DEFAULTS`, `max_tokens` (dans `call_model`).
+---
 
-## Statut
+## License
 
-Version figée le 2026-12-09 (demande de Papa : garder cette version).
-Sauvegarde de `/home/max/model_arena_web.py`.
-Projet : `/media/max/Work/projets/model-arena/`.
+MIT © [Voxel Studio](https://voxel3ds.com)
