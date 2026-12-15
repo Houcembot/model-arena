@@ -213,7 +213,7 @@
   // ---------- App State ----------
   const state = {
     lang: localStorage.getItem(STORAGE_KEY_LANG) || "en",
-    theme: localStorage.getItem(STORAGE_KEY_THEME) || "light",
+    theme: localStorage.getItem(STORAGE_KEY_THEME) || "dark",
     apiKey: localStorage.getItem(STORAGE_KEY_API) || "",
     serverHasKey: false,
     serverLocal: false,
@@ -1192,53 +1192,62 @@
     canvas.height = 630;
     const ctx = canvas.getContext("2d");
 
-    // Warm dark espresso editorial card
-    ctx.fillStyle = "#16100b";
+    // Retro AI Kitchen pixel-bordered card (#120a06 / #b5651d / #f59e0b / #e9cfa0)
+    ctx.fillStyle = "#120a06";
     ctx.fillRect(0, 0, 1200, 630);
-    ctx.strokeStyle = "#6b4222";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(26, 26, 1148, 578);
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(36, 36, 1136, 566);
+    ctx.fillStyle = "#1a1009";
+    ctx.fillRect(28, 28, 1136, 566);
+    ctx.strokeStyle = "#b5651d";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(28, 28, 1136, 566);
 
     // Kicker & Title
     ctx.fillStyle = "#f59e0b";
-    ctx.font = "700 18px monospace";
-    ctx.fillText("MODEL ARENA · BLIND QUIZ PODIUM", 64, 88);
+    ctx.font = "400 18px 'Press Start 2P', monospace";
+    ctx.fillText("MODEL ARENA :: BLIND QUIZ PODIUM", 64, 92);
 
-    ctx.fillStyle = "#f4ead7";
-    ctx.font = "700 42px Georgia, serif";
-    ctx.fillText("Which AI actually earned the vote?", 64, 146);
+    ctx.fillStyle = "#ffe2a6";
+    ctx.font = "400 34px 'VT323', monospace";
+    ctx.fillText("Which AI actually earned the vote?", 64, 144);
 
     // Table rows
     const top = rows.slice(0, 5);
-    let y = 225;
+    let y = 222;
     top.forEach((r, i) => {
-      ctx.fillStyle = i === 0 ? "#281c12" : "#1d150f";
-      ctx.fillRect(64, y - 34, 1072, 56);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(68, y - 32, 1064, 54);
+      ctx.fillStyle = i === 0 ? "#2a180b" : "#0c0704";
+      ctx.fillRect(64, y - 36, 1064, 54);
+      ctx.strokeStyle = i === 0 ? "#f59e0b" : "#5a3c22";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(64, y - 36, 1064, 54);
 
-      ctx.fillStyle = i === 0 ? "#f59e0b" : "#9c8974";
-      ctx.font = "700 22px monospace";
-      ctx.fillText(`0${i + 1}`, 86, y + 2);
+      ctx.fillStyle = i === 0 ? "#f59e0b" : "#b9a58a";
+      ctx.font = "400 16px 'Press Start 2P', monospace";
+      ctx.fillText(`0${i + 1}`, 82, y - 2);
 
-      ctx.fillStyle = "#f4ead7";
-      ctx.font = "700 23px sans-serif";
-      ctx.fillText(r.model.name.slice(0, 34), 150, y + 2);
+      ctx.fillStyle = "#ffe2a6";
+      ctx.font = "400 30px 'VT323', monospace";
+      ctx.fillText(r.model.name.slice(0, 34), 152, y);
 
-      ctx.fillStyle = "#52c087";
-      ctx.font = "700 20px monospace";
-      ctx.fillText(`${r.votes} vote(s)`, 680, y + 2);
+      ctx.fillStyle = "#78e08f";
+      ctx.font = "400 26px 'VT323', monospace";
+      ctx.fillText(`${r.votes} vote(s)`, 680, y);
 
       ctx.fillStyle = "#f59e0b";
-      ctx.fillText(r.count ? `${r.avgSec.toFixed(2)}s` : "—", 850, y + 2);
+      ctx.fillText(r.count ? `${r.avgSec.toFixed(2)}s` : "—", 850, y);
 
-      ctx.fillStyle = "#c6b69f";
-      ctx.fillText(formatCost(r.totalCost, r.model.tier === "free"), 990, y + 2);
+      ctx.fillStyle = "#e9cfa0";
+      ctx.fillText(formatCost(r.totalCost, r.model.tier === "free"), 985, y);
       y += 68;
     });
 
     // Footer
-    ctx.fillStyle = "#c2ae92";
-    ctx.font = "500 18px sans-serif";
-    ctx.fillText("Want these models to debate each other live? → kitchen.voxel3ds.com", 64, 572);
+    ctx.fillStyle = "#f59e0b";
+    ctx.font = "400 24px 'VT323', monospace";
+    ctx.fillText("Want these models to debate each other live?  ->  kitchen.voxel3ds.com", 64, 566);
 
     const a = document.createElement("a");
     a.download = "model-arena-podium.png";

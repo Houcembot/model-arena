@@ -182,9 +182,14 @@ class ArenaHandler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         ctype, _ = mimetypes.guess_type(str(target))
+        if target.suffix == ".woff2":
+            ctype = "font/woff2"
         body = target.read_bytes()
         self.send_response(200)
-        self.send_header("Content-Type", f"{ctype or 'application/octet-stream'}; charset=utf-8")
+        if ctype and (ctype.startswith("text/") or ctype in ("application/javascript", "application/json")):
+            self.send_header("Content-Type", f"{ctype}; charset=utf-8")
+        else:
+            self.send_header("Content-Type", ctype or "application/octet-stream")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
