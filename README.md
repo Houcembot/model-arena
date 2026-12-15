@@ -31,11 +31,11 @@ A free, lightweight, open-source web arena to compare and blind-test AI models s
 
 ## Quick Start
 
-### Option 1 — Use Online (GitHub Pages)
+### Option 1 — Use Online
 
 Try it directly in your browser — no install, no build step:
 
-👉 **https://houcembot.github.io/model-arena/**
+👉 **https://arena.voxel3ds.com**
 
 1. Open the page.
 2. Try **Demo Mode** right away, or click **Demo Mode → Use My OpenRouter Key** and paste a free key from [openrouter.ai/keys](https://openrouter.ai/keys).
