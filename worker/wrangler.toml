@@ -8,4 +8,4 @@ ALLOWED_ORIGINS = "https://arena.voxel3ds.com,http://127.0.0.1:8765,http://local
 [[d1_databases]]
 binding = "DB"
 database_name = "arena-stats"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "ba0d9ea4-d95b-4080-8af9-6ac6a9fce26d"
