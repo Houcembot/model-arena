@@ -780,24 +780,40 @@
     const list = sortedResults();
     el.resultsList.innerHTML = "";
 
+    const doneList = list.filter((x) => x.status === "done");
+    const fastestId = doneList.length
+      ? doneList.reduce((best, cur) => (cur.sec != null && (best.sec == null || cur.sec < best.sec) ? cur : best), doneList[0]).model.id
+      : null;
+    const cheapestId = doneList.length
+      ? doneList.reduce((best, cur) => ((cur.cost ?? 999) < (best.cost ?? 999) ? cur : best), doneList[0]).model.id
+      : null;
+
     let rankCounter = 0;
     for (const r of list) {
-      const row = document.createElement("article");
-      row.className = "result-entry" + (r.voted ? " voted" : "");
-
       const isRanked = r.status === "done";
       if (isRanked) rankCounter++;
-      const rankMark = !isRanked ? "--" : `0${rankCounter}`;
+      const row = document.createElement("article");
+      const rankClass = isRanked && rankCounter <= 3 ? ` rank-${rankCounter}` : "";
+      row.className = "result-entry" + (r.voted ? " voted" : "") + rankClass;
+
+      const medalMap = { 1: "🥇", 2: "🥈", 3: "🥉" };
+      const rankMark = !isRanked ? "--" : (medalMap[rankCounter] || `#${rankCounter}`);
       const displayName = blind ? t("contender", r.aliasLetter) : r.model.name;
       const isFreeOrLocal = r.model.tier === "free" || r.model.tier === "local";
+
+      const trophies = [];
+      if (r.voted) trophies.push(`<span class="trophy-badge champion">🏆 CHAMPION</span>`);
+      if (isRanked && r.model.id === fastestId && doneList.length > 1) trophies.push(`<span class="trophy-badge speed-cup">⚡ SPEED CUP</span>`);
+      if (isRanked && !blind && r.model.id === cheapestId && doneList.length > 1) trophies.push(`<span class="trophy-badge value-cup">💰 VALUE</span>`);
 
       const meta = document.createElement("div");
       meta.className = "result-meta";
       meta.innerHTML = `
         <div class="result-rank-row">
-          <span class="rank-badge">${rankMark}</span>
+          <span class="rank-badge medal">${rankMark}</span>
           <span class="result-model-name" title="${blind ? "" : escapeHtml(r.model.id)}">${escapeHtml(displayName)}</span>
         </div>
+        ${trophies.length ? `<div class="trophy-row">${trophies.join("")}</div>` : ""}
         <div class="metrics-grid">
           <span class="metric-chip speed">${r.sec != null ? r.sec.toFixed(2) + "s" : "—"}</span>
           ${!blind ? `<span class="metric-chip ${isFreeOrLocal ? "free" : ""}">${escapeHtml(formatCost(r.cost, isFreeOrLocal))}</span>` : ""}

@@ -1315,3 +1315,215 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   V3 ARCADE — WRECK-IT RALPH / ROBOT BATTLE GRAFFITI OVERRIDE
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --bg: #0e0a1f;
+  --bg-elev: #171132;
+  --bg-card: #1d153d;
+  --border: #00d4ff;
+  --border-soft: #3b2d6b;
+  --accent: #ffd700;
+  --accent-2: #ff2e93;
+  --text: #f7f4ff;
+  --muted: #b3a8d6;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(255, 46, 147, 0.14), transparent 36%),
+    radial-gradient(circle at 85% 12%, rgba(0, 240, 255, 0.14), transparent 36%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+}
+
+.arcade-hero {
+  text-align: center;
+  padding-top: 8px;
+  padding-bottom: 10px;
+}
+
+.graffiti-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 22px;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, #1b1140 0%, #2a124a 50%, #141c44 100%);
+  border: 3px solid #00f0ff;
+  box-shadow: 5px 5px 0 #000, -3px -3px 0 #ff2e93;
+  position: relative;
+}
+
+.robot-svg {
+  image-rendering: pixelated;
+  filter: drop-shadow(3px 3px 0 #000);
+}
+
+.robot-left {
+  animation: botBounceL 1.8s ease-in-out infinite;
+}
+
+.robot-right {
+  animation: botBounceR 1.8s ease-in-out infinite;
+}
+
+@keyframes botBounceL {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+
+@keyframes botBounceR {
+  0%, 100% { transform: translateY(0) rotate(2deg); }
+  50% { transform: translateY(-4px) rotate(-3deg); }
+}
+
+.vs-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.vs-text {
+  font-family: "Press Start 2P", monospace;
+  font-size: 20px;
+  color: #ffd700;
+  text-shadow: 3px 3px 0 #ff2e93, -2px -2px 0 #000;
+  letter-spacing: 1px;
+}
+
+.vs-bolt, .vs-trophy {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.graffiti-tag {
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  padding: 4px 7px;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  letter-spacing: 0.5px;
+}
+
+.tag-left {
+  background: #39ff14;
+  color: #090614;
+  transform: rotate(-8deg);
+}
+
+.tag-right {
+  background: #ff6b1a;
+  color: #fff;
+  transform: rotate(7deg);
+}
+
+.arcade-roster {
+  background: rgba(23, 17, 50, 0.92);
+  border: 2px solid #00f0ff;
+  box-shadow: 4px 4px 0 #000;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.roster-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.btn-arcade-add {
+  background: #ff2e93 !important;
+  color: #fff !important;
+  border: 2px solid #000 !important;
+  box-shadow: 3px 3px 0 #000 !important;
+  font-weight: 700;
+}
+
+.btn-arcade-add:hover {
+  background: #ffd700 !important;
+  color: #0e0a1f !important;
+}
+
+.arcade-roster .lineup-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arcade-roster .model-pill {
+  background: #140f2d;
+  border: 2px solid #6c5ce7;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.arcade-roster .model-pill:hover {
+  border-color: #00f0ff;
+}
+
+/* Trophies & Medals on Competing Cards */
+.rank-badge.medal {
+  font-size: 18px;
+  background: transparent;
+  border: none;
+  padding: 0 4px 0 0;
+  box-shadow: none;
+}
+
+.trophy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.trophy-badge {
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  padding: 4px 6px;
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0 #000;
+  letter-spacing: 0.3px;
+}
+
+.trophy-badge.champion {
+  background: #ffd700;
+  color: #120a06;
+}
+
+.trophy-badge.speed-cup {
+  background: #00f0ff;
+  color: #0e0a1f;
+}
+
+.trophy-badge.value-cup {
+  background: #39ff14;
+  color: #0e0a1f;
+}
+
+.result-entry.rank-1 {
+  border-color: #ffd700 !important;
+  box-shadow: 4px 4px 0 #000, 0 0 14px rgba(255, 215, 0, 0.22);
+}
+
+.result-entry.rank-2 {
+  border-color: #c0d6ff !important;
+}
+
+.result-entry.rank-3 {
+  border-color: #ff8c42 !important;
+}
+
+@media (max-width: 600px) {
+  .graffiti-tag { display: none; }
+  .robot-svg { width: 48px; height: 48px; }
+}

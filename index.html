@@ -72,8 +72,51 @@
       </div>
     </section>
 
-    <!-- Minimal Intro (1 title + 1 line, zero clutter) -->
-    <section class="intro">
+    <!-- Arcade Graffiti Hero (Wreck-It Ralph Robot Battle vibe) -->
+    <section class="intro arcade-hero">
+      <div class="graffiti-stage" aria-hidden="true">
+        <span class="graffiti-tag tag-left">FIGHT!</span>
+        <svg class="robot-svg robot-left" viewBox="0 0 64 64" width="64" height="64">
+          <!-- Antenna -->
+          <rect x="28" y="4" width="8" height="4" fill="#ffd700"/>
+          <rect x="30" y="8" width="4" height="6" fill="#00f0ff"/>
+          <!-- Head -->
+          <rect x="16" y="14" width="32" height="22" fill="#00b4d8" stroke="#000" stroke-width="3"/>
+          <rect x="20" y="19" width="24" height="10" fill="#0b0820"/>
+          <!-- Eyes -->
+          <rect x="23" y="21" width="6" height="6" fill="#39ff14"/>
+          <rect x="35" y="21" width="6" height="6" fill="#39ff14"/>
+          <!-- Body -->
+          <rect x="18" y="38" width="28" height="18" fill="#0077b6" stroke="#000" stroke-width="3"/>
+          <rect x="26" y="42" width="12" height="8" fill="#ffd700"/>
+          <!-- Boxing Glove Punching Right -->
+          <rect x="46" y="36" width="14" height="12" fill="#ff2e93" stroke="#000" stroke-width="3"/>
+          <rect x="50" y="39" width="4" height="4" fill="#fff"/>
+        </svg>
+        <div class="vs-badge">
+          <span class="vs-bolt">⚡</span>
+          <span class="vs-text">VS</span>
+          <span class="vs-trophy">🏆</span>
+        </div>
+        <svg class="robot-svg robot-right" viewBox="0 0 64 64" width="64" height="64">
+          <!-- Antenna -->
+          <rect x="28" y="4" width="8" height="4" fill="#00f0ff"/>
+          <rect x="30" y="8" width="4" height="6" fill="#ff2e93"/>
+          <!-- Head -->
+          <rect x="16" y="14" width="32" height="22" fill="#ff2e93" stroke="#000" stroke-width="3"/>
+          <rect x="20" y="19" width="24" height="10" fill="#0b0820"/>
+          <!-- Eyes -->
+          <rect x="23" y="21" width="6" height="6" fill="#ffd700"/>
+          <rect x="35" y="21" width="6" height="6" fill="#ffd700"/>
+          <!-- Body -->
+          <rect x="18" y="38" width="28" height="18" fill="#c9184a" stroke="#000" stroke-width="3"/>
+          <rect x="26" y="42" width="12" height="8" fill="#00f0ff"/>
+          <!-- Boxing Glove Punching Left -->
+          <rect x="4" y="36" width="14" height="12" fill="#ff6b1a" stroke="#000" stroke-width="3"/>
+          <rect x="8" y="39" width="4" height="4" fill="#fff"/>
+        </svg>
+        <span class="graffiti-tag tag-right">K.O.!</span>
+      </div>
       <h1 data-i18n="heroTitle">One prompt. Real speed. Exact cost.</h1>
       <p class="intro-sub">
         <span data-i18n="heroDescShort">Compare AI models side-by-side or judge them in a 3-round blind quiz.</span>
@@ -81,6 +124,51 @@
           · <span data-i18n="demoInlineText">Demo mode</span> (<button type="button" class="inline-link" id="demoAddKeyBtn" data-i18n="addOwnKeyShort">use your free key</button>)
         </span>
       </p>
+    </section>
+
+    <!-- v1-Style Always-Visible Fighter Lineup + '+' Add Model Button -->
+    <section class="lineup-strip arcade-roster" aria-label="Model Lineup">
+      <div class="roster-header">
+        <div class="lineup-summary-info">
+          <span class="summary-kicker">🤖 FIGHTERS:</span>
+          <span id="lineupSummaryText" class="summary-value">Free 5</span>
+          <span class="summary-catalog" id="catalogBadge"></span>
+        </div>
+        <button type="button" class="btn btn-arcade-add btn-sm" id="customizeLineupBtn" aria-expanded="false">
+          <span id="customizeBtnLabel">＋ Ajouter un modèle</span>
+        </button>
+      </div>
+
+      <!-- Always-visible 5 active model pills (v1 simplicity!) -->
+      <div class="lineup-list" id="lineupList"></div>
+
+      <!-- Collapsible Drawer: Presets + 400+ Model Search + Local Ollama -->
+      <div class="lineup-drawer" id="lineupDrawer" hidden>
+        <div class="lineup-drawer-top">
+          <span class="section-label" data-i18n="presetsLabel">Presets</span>
+          <div class="preset-group" id="presetGroup">
+            <button type="button" class="chip" data-preset="free" data-i18n="presetFree">Free 5</button>
+            <button type="button" class="chip" data-preset="budget" data-i18n="presetBudget">Budget (&lt;$0.50)</button>
+            <button type="button" class="chip" data-preset="flagship" data-i18n="presetFlagship">Flagships</button>
+            <button type="button" class="chip" data-preset="mixed" data-i18n="presetMixed">David vs Goliath</button>
+            <button type="button" class="chip" data-preset="ollama" id="presetOllamaBtn" hidden data-i18n="presetOllama">Local Ollama</button>
+          </div>
+        </div>
+
+        <div class="picker-panel" id="pickerPanel">
+          <div class="picker-controls">
+            <input type="search" id="pickerSearch" class="picker-search" placeholder="Search 400+ models (e.g. nemotron, deepseek, claude, free)..." aria-label="Search models">
+            <div class="preset-group" id="pickerFilters">
+              <button type="button" class="chip active" data-filter="all" data-i18n="filterAll">All</button>
+              <button type="button" class="chip" data-filter="free" data-i18n="filterFree">Free</button>
+              <button type="button" class="chip" data-filter="budget" data-i18n="filterBudget">Budget</button>
+              <button type="button" class="chip" data-filter="flagship" data-i18n="filterFlagship">Flagship</button>
+              <button type="button" class="chip" data-filter="local" id="filterLocalBtn" hidden data-i18n="filterLocal">Local</button>
+            </div>
+          </div>
+          <div class="picker-grid" id="pickerGrid"></div>
+        </div>
+      </div>
     </section>
 
     <!-- MODE 1: Open Prompt Composer (Primary Focus) -->
@@ -127,49 +215,7 @@
       </div>
     </section>
 
-    <!-- Compact Lineup Strip (Model list & presets collapsed by default) -->
-    <section class="lineup-strip" aria-label="Model Lineup">
-      <div class="lineup-summary-bar">
-        <div class="lineup-summary-info">
-          <span class="summary-kicker" data-i18n="lineupKicker">Models:</span>
-          <span id="lineupSummaryText" class="summary-value">Free 5 (5 active)</span>
-          <span class="summary-catalog" id="catalogBadge"></span>
-        </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="customizeLineupBtn" aria-expanded="false">
-          <span id="customizeBtnLabel" data-i18n="customizeModels">Customize ▾</span>
-        </button>
-      </div>
 
-      <!-- Collapsed Drawer: Presets + Active Pills + 400+ Model Search -->
-      <div class="lineup-drawer" id="lineupDrawer" hidden>
-        <div class="lineup-drawer-top">
-          <span class="section-label" data-i18n="presetsLabel">Presets</span>
-          <div class="preset-group" id="presetGroup">
-            <button type="button" class="chip" data-preset="free" data-i18n="presetFree">Free 5</button>
-            <button type="button" class="chip" data-preset="budget" data-i18n="presetBudget">Budget (&lt;$0.50)</button>
-            <button type="button" class="chip" data-preset="flagship" data-i18n="presetFlagship">Flagships</button>
-            <button type="button" class="chip" data-preset="mixed" data-i18n="presetMixed">David vs Goliath</button>
-            <button type="button" class="chip" data-preset="ollama" id="presetOllamaBtn" hidden data-i18n="presetOllama">Local Ollama</button>
-          </div>
-        </div>
-
-        <div class="lineup-list" id="lineupList"></div>
-
-        <div class="picker-panel" id="pickerPanel">
-          <div class="picker-controls">
-            <input type="search" id="pickerSearch" class="picker-search" placeholder="Search 400+ models (e.g. nemotron, deepseek, claude, free)..." aria-label="Search models">
-            <div class="preset-group" id="pickerFilters">
-              <button type="button" class="chip active" data-filter="all" data-i18n="filterAll">All</button>
-              <button type="button" class="chip" data-filter="free" data-i18n="filterFree">Free</button>
-              <button type="button" class="chip" data-filter="budget" data-i18n="filterBudget">Budget</button>
-              <button type="button" class="chip" data-filter="flagship" data-i18n="filterFlagship">Flagship</button>
-              <button type="button" class="chip" data-filter="local" id="filterLocalBtn" hidden data-i18n="filterLocal">Local</button>
-            </div>
-          </div>
-          <div class="picker-grid" id="pickerGrid"></div>
-        </div>
-      </div>
-    </section>
 
     <!-- Quiz Final Podium -->
     <section class="podium-panel" id="podiumPanel" hidden aria-label="Quiz Results Podium"></section>
