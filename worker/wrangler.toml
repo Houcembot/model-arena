@@ -1,0 +1,11 @@
+name = "arena-stats"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://arena.voxel3ds.com,http://127.0.0.1:8765,http://localhost:8765"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arena-stats"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"

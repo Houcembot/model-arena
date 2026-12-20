@@ -172,9 +172,11 @@ class ArenaHandler(BaseHTTPRequestHandler):
     def _serve_static(self, rel_path: str) -> None:
         if rel_path in ("", "/"):
             rel_path = "index.html"
+        elif rel_path in ("/admin", "/admin/"):
+            rel_path = "admin/index.html"
         rel_path = rel_path.lstrip("/")
-        # Only expose index.html and assets/*
-        if rel_path != "index.html" and not rel_path.startswith("assets/"):
+        # Only expose index.html, admin/index.html and assets/*
+        if rel_path not in ("index.html", "admin/index.html") and not rel_path.startswith("assets/"):
             self.send_error(404)
             return
         target = (ROOT_DIR / rel_path).resolve()

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin — Model Arena</title>
+  <style>
+    @font-face {
+      font-family: "Press Start 2P";
+      src: url("../assets/fonts/PressStart2P-Regular.woff2") format("woff2");
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "VT323";
+      src: url("../assets/fonts/VT323-Regular.woff2") format("woff2");
+      font-display: swap;
+    }
+    :root {
+      --bg: #120a06;
+      --card: #1c110a;
+      --border: #b5651d;
+      --accent: #f59e0b;
+      --text: #f3e2c3;
+      --muted: #b89b74;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 20px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: 15px;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+    .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input {
+      font-family: inherit;
+      font-size: 13px;
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 6px 10px;
+      box-shadow: 2px 2px 0 #000;
+    }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.active { background: var(--accent); color: #120a06; border-color: var(--accent); font-weight: 700; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .login-box {
+      max-width: 440px;
+      margin: 60px auto;
+      background: var(--card);
+      border: 2px solid var(--border);
+      box-shadow: 4px 4px 0 #000;
+      padding: 24px;
+    }
+    .login-box h2 {
+      margin: 0 0 14px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input { width: 100%; }
+    .err-msg { color: var(--err); font-size: 12px; margin-top: 8px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 #000;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 24px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+    .kpi-val.live { color: var(--ok); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 #000;
+      padding: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--accent);
+      letter-spacing: 0.6px;
+    }
+    .empty { color: var(--muted); font-size: 12px; margin: 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 4px 6px; text-align: left; }
+    th { font-weight: 500; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+    .bar-cell { width: 42%; }
+    .bar { display: block; height: 10px; background: var(--accent); min-width: 2px; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pct, .dur { text-align: right; color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+    .daily-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 110px;
+      padding-top: 12px;
+    }
+    .daily-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      min-width: 18px;
+    }
+    .daily-bar {
+      width: 100%;
+      max-width: 34px;
+      background: var(--accent);
+      min-height: 2px;
+    }
+    .daily-lbl { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .daily-n { font-size: 10px; color: var(--text); margin-bottom: 2px; }
+
+    .bugs-table td { vertical-align: top; border-top: 1px solid #352113; padding: 6px; }
+    .bug-msg { word-break: break-word; color: #fca5a5; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>MODEL ARENA /ADMIN</h1>
+        <div class="sub">Statistiques de fréquentation · <a href="/">← Retour à l'arène</a></div>
+      </div>
+      <div class="controls hidden" id="dashControls">
+        <button type="button" data-days="1">24 h</button>
+        <button type="button" data-days="7" class="active">7 j</button>
+        <button type="button" data-days="30">30 j</button>
+        <button type="button" data-days="90">90 j</button>
+        <button type="button" id="refreshBtn">↻</button>
+        <button type="button" id="logoutBtn">Déconnexion</button>
+      </div>
+    </header>
+
+    <section id="loginView" class="login-box">
+      <h2>ACCÈS ADMIN</h2>
+      <form id="loginForm">
+        <div class="field">
+          <label for="keyInput">Clé admin (ADMIN_KEY)</label>
+          <input id="keyInput" type="password" autocomplete="current-password" required placeholder="••••••••••••">
+        </div>
+        <div class="field">
+          <label for="apiInput">URL API Worker</label>
+          <input id="apiInput" type="url" required value="https://arena-stats.houcemben.workers.dev">
+        </div>
+        <button type="submit">Connexion</button>
+        <div id="loginErr" class="err-msg"></div>
+      </form>
+    </section>
+
+    <main id="dashView" class="hidden">
+      <div class="kpis" id="kpis"></div>
+
+      <section class="card" style="margin-bottom: 16px;">
+        <h2>Visites par jour</h2>
+        <div id="dailyChart"></div>
+      </section>
+
+      <div class="grid" id="tablesGrid"></div>
+
+      <section class="card">
+        <h2>Bugs client récents</h2>
+        <div id="bugsBox"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const DEFAULT_API = "https://arena-stats.houcemben.workers.dev";
+      const $ = (id) => document.getElementById(id);
+
+      let days = 7;
+      let timer = null;
+
+      function getKey() { return sessionStorage.getItem("arena_admin_key") || ""; }
+      function getApi() { return (localStorage.getItem("arena_stats_api") || DEFAULT_API).replace(/\/+$/, ""); }
+
+      function dur(s) {
+        const v = Math.max(0, Number(s) || 0);
+        if (v < 60) return v + " s";
+        if (v < 3600) return Math.floor(v / 60) + " min " + String(v % 60).padStart(2, "0");
+        return Math.floor(v / 3600) + " h " + String(Math.floor((v % 3600) / 60)).padStart(2, "0");
+      }
+
+      function flag(cc) {
+        return /^[A-Z]{2}$/.test(cc) && cc !== "XX"
+          ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0)))
+          : "🏳";
+      }
+
+      function countryName(cc) {
+        if (!cc || cc === "XX") return "Inconnu";
+        try {
+          return new Intl.DisplayNames(["fr"], { type: "region" }).of(cc) || cc;
+        } catch {
+          return cc;
+        }
+      }
+
+      function esc(s) {
+        return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function when(sec) {
+        return new Date(sec * 1000).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      }
+
+      function renderRanked(title, rows, labelFn, withDuration) {
+        if (!rows || !rows.length) {
+          return `<section class="card"><h2>${esc(title)}</h2><p class="empty">Aucune donnée sur la période.</p></section>`;
+        }
+        const max = Math.max(1, ...rows.map((r) => Number(r.n) || 0));
+        const total = rows.reduce((a, r) => a + (Number(r.n) || 0), 0) || 1;
+        const trs = rows.map((r) => {
+          const k = String(r.k ?? "inconnu");
+          const n = Number(r.n) || 0;
+          const lbl = labelFn ? labelFn(k) : k;
+          const pct = Math.round((n / total) * 100);
+          return `<tr>
+            <th title="${esc(lbl)}">${esc(lbl)}</th>
+            <td class="bar-cell"><span class="bar" style="width:${(n / max) * 100}%"></span></td>
+            <td class="num">${n}</td>
+            <td class="pct">${pct} %</td>
+            ${withDuration ? `<td class="dur">${dur(r.avg_sec)}</td>` : ""}
+          </tr>`;
+        }).join("");
+        return `<section class="card"><h2>${esc(title)}</h2><table><tbody>${trs}</tbody></table></section>`;
+      }
+
+      function renderDashboard(st) {
+        $("kpis").innerHTML = [
+          { l: "En ligne (90 s)", v: st.online, cls: "live" },
+          { l: `Visites (${st.days} j)`, v: st.totals.visits },
+          { l: "Durée moyenne", v: dur(st.totals.avg_sec) },
+          { l: "Durée médiane", v: dur(st.totals.median_sec) },
+          { l: "Temps cumulé", v: dur(st.totals.total_sec) },
+          { l: "Bots filtrés", v: st.bots },
+        ].map((k) => `<div class="kpi"><div class="kpi-label">${esc(k.l)}</div><div class="kpi-val ${k.cls || ""}">${esc(k.v)}</div></div>`).join("");
+
+        const daily = st.daily || [];
+        if (!daily.length) {
+          $("dailyChart").innerHTML = `<p class="empty">Aucune visite sur la période.</p>`;
+        } else {
+          const maxD = Math.max(1, ...daily.map((d) => Number(d.n) || 0));
+          $("dailyChart").innerHTML = `<div class="daily-chart">` + daily.map((d) => {
+            const h = Math.max(3, Math.round(((Number(d.n) || 0) / maxD) * 74));
+            return `<div class="daily-col" title="${esc(d.k)} : ${d.n} visites">
+              <div class="daily-n">${d.n}</div>
+              <div class="daily-bar" style="height:${h}px"></div>
+              <div class="daily-lbl">${esc(String(d.k).slice(5))}</div>
+            </div>`;
+          }).join("") + `</div>`;
+        }
+
+        $("tablesGrid").innerHTML = [
+          renderRanked("Pays", st.country, (k) => `${flag(k)} ${countryName(k)}`, true),
+          renderRanked("Sources", st.source, null, true),
+          renderRanked("Événements (clics AI Kitchen…)", st.events, null, false),
+          renderRanked("Durées", st.durations, null, false),
+          renderRanked("Appareils", st.device, null, true),
+          renderRanked("Systèmes (OS)", st.os, null, true),
+          renderRanked("Navigateurs", st.browser, null, true),
+          renderRanked("Pages", st.path, null, true),
+        ].join("");
+
+        const bugs = st.bugs || [];
+        if (!bugs.length) {
+          $("bugsBox").innerHTML = `<p class="empty">Aucun bug signalé sur la période.</p>`;
+        } else {
+          $("bugsBox").innerHTML = `<table class="bugs-table"><tbody>` + bugs.map((b) => `<tr>
+            <td style="white-space:nowrap;color:var(--muted)">${when(b.last_at)}</td>
+            <td style="white-space:nowrap">${esc(b.kind)}</td>
+            <td class="bug-msg">${esc(b.message)}</td>
+            <td class="num">×${b.n}</td>
+          </tr>`).join("") + `</tbody></table>`;
+        }
+      }
+
+      async function loadStats() {
+        const key = getKey();
+        if (!key) return showLogin();
+        try {
+          const r = await fetch(`${getApi()}/api/admin/stats?days=${days}`, {
+            headers: { Authorization: "Bearer " + key },
+            cache: "no-store",
+          });
+          if (r.status === 401 || r.status === 403) {
+            sessionStorage.removeItem("arena_admin_key");
+            return showLogin("Clé admin invalide.");
+          }
+          if (!r.ok) {
+            const err = await r.json().catch(() => ({}));
+            return showLogin(`Erreur API (${r.status}) : ${err.error || "inconnue"}`);
+          }
+          const st = await r.json();
+          $("loginView").classList.add("hidden");
+          $("dashView").classList.remove("hidden");
+          $("dashControls").classList.remove("hidden");
+          renderDashboard(st);
+        } catch (e) {
+          showLogin("Impossible de joindre le Worker : " + (e.message || e));
+        }
+      }
+
+      function showLogin(errMsg) {
+        $("loginView").classList.remove("hidden");
+        $("dashView").classList.add("hidden");
+        $("dashControls").classList.add("hidden");
+        $("apiInput").value = getApi();
+        $("loginErr").textContent = errMsg || "";
+      }
+
+      $("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const key = $("keyInput").value.trim();
+        const api = $("apiInput").value.trim().replace(/\/+$/, "");
+        if (!key || !api) return;
+        sessionStorage.setItem("arena_admin_key", key);
+        localStorage.setItem("arena_stats_api", api);
+        $("loginErr").textContent = "Connexion…";
+        loadStats();
+      });
+
+      document.querySelectorAll("[data-days]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          days = Number(btn.dataset.days) || 7;
+          document.querySelectorAll("[data-days]").forEach((b) => b.classList.toggle("active", b === btn));
+          loadStats();
+        });
+      });
+
+      $("refreshBtn").addEventListener("click", loadStats);
+      $("logoutBtn").addEventListener("click", () => {
+        sessionStorage.removeItem("arena_admin_key");
+        showLogin();
+      });
+
+      timer = window.setInterval(() => {
+        if (document.visibilityState === "visible" && getKey()) loadStats();
+      }, 30000);
+
+      if (getKey()) loadStats();
+      else showLogin();
+    })();
+  </script>
+</body>
+</html>
