@@ -59,6 +59,29 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  function playBling() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [987.77, 1318.51].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.08 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.3);
+      });
+      setTimeout(() => ctx.close().catch(() => {}), 500);
+    } catch {}
+  }
+
   function toast(msg) {
     const t = $("toast");
     t.textContent = msg;
@@ -166,9 +189,9 @@
       const rankCell = document.createElement("div");
       rankCell.className = "rank";
       let badgeHtml = "—";
-      if (rankIdx === 1) badgeHtml = `<span class="rank-badge r1"><span class="cup">🏆</span>#1</span>`;
-      else if (rankIdx === 2) badgeHtml = `<span class="rank-badge r2"><span class="cup">🥈</span>#2</span>`;
-      else if (rankIdx === 3) badgeHtml = `<span class="rank-badge r3"><span class="cup">🥉</span>#3</span>`;
+      if (rankIdx === 1) badgeHtml = `<span class="rank-badge r1"><span class="cup-wrap"><span class="cup">🏆</span><span class="cup-num">1</span></span></span>`;
+      else if (rankIdx === 2) badgeHtml = `<span class="rank-badge r2"><span class="cup">🥈</span></span>`;
+      else if (rankIdx === 3) badgeHtml = `<span class="rank-badge r3"><span class="cup">🥉</span></span>`;
       else if (rankIdx > 3) badgeHtml = `<span class="rank-badge ro">#${rankIdx}</span>`;
       else if (r && r.status === "pending") badgeHtml = `<span class="rank-badge ro"><span class="cup">⏳</span></span>`;
 
@@ -435,11 +458,16 @@
     renderTable();
 
     let done = 0;
+    let blingPlayed = false;
     await Promise.all(
       active.map(async (e) => {
         try {
           const res = await callOneModel(e.id, q);
           state.results[e.id] = { status: "done", ...res, voted: false, expanded: false };
+          if (!blingPlayed) {
+            blingPlayed = true;
+            playBling();
+          }
         } catch (err) {
           state.results[e.id] = { status: "error", error: String(err.message || err).slice(0, 240) };
         }

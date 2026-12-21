@@ -576,10 +576,29 @@ select.sel:focus { border-color: var(--accent); box-shadow: var(--crt-glow); }
   white-space: nowrap;
 }
 
+.rank-badge .cup-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .rank-badge .cup {
   font-size: 3.2rem;
   line-height: 1;
   filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.45));
+}
+
+.rank-badge .cup-num {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  color: #120a00;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  pointer-events: none;
 }
 
 .rank-badge.r1 { color: #ffcc00; }
