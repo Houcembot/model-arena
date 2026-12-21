@@ -581,19 +581,28 @@ select.sel:focus { border-color: var(--accent); box-shadow: var(--crt-glow); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
 }
 
 .rank-badge .cup {
   font-size: 3.2rem;
   line-height: 1;
+  width: 3.4rem;
+  height: 3.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.45));
 }
 
 .rank-badge .cup-num {
   position: absolute;
-  top: 22%;
-  left: 50%;
-  transform: translateX(-50%);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 0.72rem;
   font-family: var(--font-pixel);
   font-size: 0.85rem;
   color: #120a00;
