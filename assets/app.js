@@ -1,1246 +1,812 @@
-/* Model Arena — Client App (BYOK OpenRouter + Demo Mode + Local Python/Ollama Bridge)
-   Clean, uncluttered UX: prompt first, lineup/settings collapsed in drawers. */
-
-(() => {
+/* Model Arena — v1-local Table Simplicity + v2 Engine (Live OpenRouter, Ollama, Demo, BYOK, Blind Quiz, Medals/Trophies) */
+(function () {
   "use strict";
 
-  const STORAGE_KEY_API = "model_arena_openrouter_key";
-  const STORAGE_KEY_LANG = "model_arena_lang";
-  const STORAGE_KEY_THEME = "model_arena_theme";
-  const MAX_MODELS = 8;
-
-  const I18N = {
-    en: {
-      modeOpen: "Open Prompt",
-      modeQuiz: "Blind Quiz",
-      keyDemo: "Demo Mode",
-      keyReady: "OpenRouter Live",
-      keyServer: "Local Key Ready",
-      keyDrawerTitle: "Connect OpenRouter (BYOK)",
-      keyDrawerDesc: "Your key stays strictly in your browser's localStorage and calls OpenRouter directly. Never sent to our servers.",
-      getKeyLink: "Get a free OpenRouter key ↗",
-      serverKeyActive: "Local server key detected.",
-      saveKey: "Save Key",
-      clearKey: "Clear",
-      close: "Close",
-      keyPrivacyNote: "Leave empty to test instantly in Demo Mode.",
-      heroTitle: "One prompt. Real speed. Exact cost.",
-      heroDescShort: "Compare AI models side-by-side or judge them in a 3-round blind quiz.",
-      demoInlineText: "Demo mode",
-      addOwnKeyShort: "use your free key",
-      lineupKicker: "Models:",
-      customizeModels: "Customize ▾",
-      hideModels: "Hide ▴",
-      presetsLabel: "Presets",
-      presetFree: "Free 5",
-      presetBudget: "Budget (<$0.50)",
-      presetFlagship: "Flagships",
-      presetMixed: "David vs Goliath",
-      presetOllama: "Local Ollama",
-      filterAll: "All",
-      filterFree: "Free",
-      filterBudget: "Budget",
-      filterFlagship: "Flagship",
-      filterLocal: "Local",
-      searchPlaceholder: "Search 400+ models (e.g. nemotron, deepseek, claude, free)...",
-      promptPlaceholder: "Ask one question to every active model… (Enter to launch)",
-      randomBtn: "🎲 Random",
-      blindToggle: "Blind mode",
-      revealBtn: "Reveal names",
-      runArena: "Run Arena",
-      running: "Running…",
-      quizPickPack: "Choose a 3-round blind challenge",
-      quizChangePack: "Change pack",
-      quizNextRound: "Next round →",
-      quizRevealPodium: "Reveal podium 🏆",
-      quizRoundTag: (cur, tot) => `Round ${cur} / ${tot} · Identities hidden`,
-      sortBy: "Sort:",
-      sortSpeed: "Speed",
-      sortCost: "Cost",
-      sortVotes: "Votes",
-      copyMd: "Copy MD",
-      kitchenKicker: "The big sibling · Same studio",
-      kitchenTitle: "Model Arena tests them solo. AI Kitchen makes them debate each other.",
-      kitchenDesc: "Found your favorite models here? Put them around the same table in AI Kitchen for live multi-AI debates on any topic.",
-      kitchenCta: "Enter AI Kitchen",
-      footerTag: "Open-source by Voxel Studio · MIT · Keys stay in your browser.",
-      themeToPaper: "☀ Paper",
-      themeToDark: "☾ Dark",
-      statusCalling: (n, isDemo) => isDemo ? `Demo simulation: streaming ${n} models…` : `Calling ${n} model(s) in parallel…`,
-      statusDone: (ok, total, isDemo) => isDemo ? `Demo complete (${ok}/${total}) · Plug a free OpenRouter key for live calls.` : `Done (${ok}/${total} responded).`,
-      statusNoActive: "No active model — open Customize to enable at least one.",
-      contender: (letter) => `Contender ${letter}`,
-      thinking: "Thinking",
-      voteBest: "👍 Best",
-      votedBest: "✓ Best",
-      expand: "Show full response",
-      collapse: "Collapse",
-      freeLabel: "FREE",
-      localLabel: "LOCAL",
-      podiumKicker: "Blind Quiz Complete · Identities Revealed",
-      podiumTitle: "Your Model Arena Podium",
-      awardQuality: "🏆 Quality Winner",
-      awardSpeed: "⚡ Fastest Average",
-      awardValue: "💎 Best Value",
-      noVotesYet: "No votes cast",
-      colModel: "Model",
-      colVotes: "Votes",
-      colAvgSpeed: "Avg Speed",
-      colTotalCost: "Total Cost",
-      copySummary: "Copy Markdown Summary",
-      downloadCard: "Download Podium Card (PNG)",
-      playAgain: "Run Another Quiz",
-      toastCopied: "Copied to clipboard!",
-      toastKeySaved: "OpenRouter key saved in browser localStorage.",
-      toastKeyCleared: "Key removed — switched back to Demo Mode.",
-      toastCardSaved: "Podium card PNG downloaded!",
-      toastMaxModels: `Maximum ${MAX_MODELS} models in lineup.`,
-      toastMinModels: "Keep at least 1 model in lineup.",
-      catalogBadge: (n) => `(${n} available)`
-    },
-    fr: {
-      modeOpen: "Question libre",
-      modeQuiz: "Blind Quiz",
-      keyDemo: "Mode Démo",
-      keyReady: "OpenRouter Actif",
-      keyServer: "Clé locale active",
-      keyDrawerTitle: "Connecter OpenRouter (BYOK)",
-      keyDrawerDesc: "Ta clé reste strictement dans le localStorage de ton navigateur et appelle OpenRouter en direct. Jamais envoyée sur nos serveurs.",
-      getKeyLink: "Obtenir une clé OpenRouter gratuite ↗",
-      serverKeyActive: "Clé serveur locale détectée.",
-      saveKey: "Enregistrer",
-      clearKey: "Effacer",
-      close: "Fermer",
-      keyPrivacyNote: "Laisse vide pour tester instantanément en Mode Démo.",
-      heroTitle: "Une question. Vraie vitesse. Coût exact.",
-      heroDescShort: "Compare des modèles IA côte à côte ou juge-les en quiz aveugle en 3 manches.",
-      demoInlineText: "Mode démo",
-      addOwnKeyShort: "ajouter ta clé gratuite",
-      lineupKicker: "Modèles :",
-      customizeModels: "Choisir ▾",
-      hideModels: "Masquer ▴",
-      presetsLabel: "Packs",
-      presetFree: "5 Gratuits",
-      presetBudget: "Budget (<0,50 $)",
-      presetFlagship: "Phares",
-      presetMixed: "David vs Goliath",
-      presetOllama: "Ollama Local",
-      filterAll: "Tous",
-      filterFree: "Gratuits",
-      filterBudget: "Budget",
-      filterFlagship: "Phares",
-      filterLocal: "Local",
-      searchPlaceholder: "Rechercher parmi 400+ modèles (ex. nemotron, deepseek, claude, free)...",
-      promptPlaceholder: "Pose une question à tous les modèles actifs… (Entrée pour lancer)",
-      randomBtn: "🎲 Aléatoire",
-      blindToggle: "Mode aveugle",
-      revealBtn: "Révéler les noms",
-      runArena: "Lancer l'Arène",
-      running: "En cours…",
-      quizPickPack: "Choisis un défi à l'aveugle en 3 manches",
-      quizChangePack: "Changer de pack",
-      quizNextRound: "Manche suivante →",
-      quizRevealPodium: "Révéler le podium 🏆",
-      quizRoundTag: (cur, tot) => `Manche ${cur} / ${tot} · Identités masquées`,
-      sortBy: "Trier :",
-      sortSpeed: "Vitesse",
-      sortCost: "Coût",
-      sortVotes: "Votes",
-      copyMd: "Copier MD",
-      kitchenKicker: "Le grand frère · Même studio",
-      kitchenTitle: "Model Arena les teste en solo. AI Kitchen les fait débattre entre eux.",
-      kitchenDesc: "Tu as repéré tes modèles préférés ici ? Mets-les autour de la même table dans AI Kitchen pour des débats multi-IA en direct.",
-      kitchenCta: "Ouvrir AI Kitchen",
-      footerTag: "Open-source Voxel Studio · MIT · Tes clés restent dans ton navigateur.",
-      themeToPaper: "☀ Papier",
-      themeToDark: "☾ Sombre",
-      statusCalling: (n, isDemo) => isDemo ? `Simulation démo : ${n} modèles en cours…` : `Appel de ${n} modèle(s) en parallèle…`,
-      statusDone: (ok, total, isDemo) => isDemo ? `Démo terminée (${ok}/${total}) · Ajoute une clé OpenRouter gratuite pour des appels réels.` : `Terminé (${ok}/${total} réponses).`,
-      statusNoActive: "Aucun modèle actif — ouvre Choisir pour en activer au moins un.",
-      contender: (letter) => `Candidat ${letter}`,
-      thinking: "Réflexion",
-      voteBest: "👍 Meilleure",
-      votedBest: "✓ Choisie",
-      expand: "Voir toute la réponse",
-      collapse: "Replier",
-      freeLabel: "GRATUIT",
-      localLabel: "LOCAL",
-      podiumKicker: "Blind Quiz terminé · Identités révélées",
-      podiumTitle: "Ton podium Model Arena",
-      awardQuality: "🏆 Meilleure Qualité",
-      awardSpeed: "⚡ Plus Rapide",
-      awardValue: "💎 Meilleur Rapport Q/P",
-      noVotesYet: "Aucun vote",
-      colModel: "Modèle",
-      colVotes: "Votes",
-      colAvgSpeed: "Vitesse moy.",
-      colTotalCost: "Coût total",
-      copySummary: "Copier le résumé Markdown",
-      downloadCard: "Télécharger la carte Podium (PNG)",
-      playAgain: "Relancer un quiz",
-      toastCopied: "Copié dans le presse-papiers !",
-      toastKeySaved: "Clé OpenRouter enregistrée dans ton navigateur.",
-      toastKeyCleared: "Clé effacée — retour en Mode Démo.",
-      toastCardSaved: "Carte Podium PNG téléchargée !",
-      toastMaxModels: `Maximum ${MAX_MODELS} modèles dans la sélection.`,
-      toastMinModels: "Garde au moins 1 modèle dans la sélection.",
-      catalogBadge: (n) => `(${n} dispo)`
-    }
-  };
-
-  // ---------- App State ----------
-  const state = {
-    lang: localStorage.getItem(STORAGE_KEY_LANG) || "en",
-    theme: localStorage.getItem(STORAGE_KEY_THEME) || "dark",
-    apiKey: localStorage.getItem(STORAGE_KEY_API) || "",
-    serverHasKey: false,
-    serverLocal: false,
-    mode: "open",
-    activePreset: "free",
-    catalog: [...window.ARENA_DATA.fallbackModels],
-    ollamaModels: [],
-    lineup: [],
-    pickerFilter: "all",
-    pickerSearch: "",
-    isRunning: false,
-    runId: 0,
-    sortBy: "speed",
-    blindOpen: false,
-    revealedOpen: false,
-    currentPrompt: "",
-    results: [],
-    quiz: { active: false, packId: null, round: 0, roundsData: [], finished: false }
-  };
-
   const $ = (id) => document.getElementById(id);
-  const el = {
-    modeOpenBtn: $("modeOpenBtn"),
-    modeQuizBtn: $("modeQuizBtn"),
-    keyToggleBtn: $("keyToggleBtn"),
-    keyStatusLabel: $("keyStatusLabel"),
-    langToggleBtn: $("langToggleBtn"),
-    themeToggleBtn: $("themeToggleBtn"),
-    keyDrawer: $("keyDrawer"),
-    keyForm: $("keyForm"),
-    keyInput: $("keyInput"),
-    clearKeyBtn: $("clearKeyBtn"),
-    closeDrawerBtn: $("closeDrawerBtn"),
-    serverKeyNote: $("serverKeyNote"),
-    demoHintInline: $("demoHintInline"),
-    demoAddKeyBtn: $("demoAddKeyBtn"),
-    lineupSummaryText: $("lineupSummaryText"),
-    catalogBadge: $("catalogBadge"),
-    customizeLineupBtn: $("customizeLineupBtn"),
-    customizeBtnLabel: $("customizeBtnLabel"),
-    lineupDrawer: $("lineupDrawer"),
-    presetGroup: $("presetGroup"),
-    presetOllamaBtn: $("presetOllamaBtn"),
-    lineupList: $("lineupList"),
-    pickerSearch: $("pickerSearch"),
-    pickerFilters: $("pickerFilters"),
-    filterLocalBtn: $("filterLocalBtn"),
-    pickerGrid: $("pickerGrid"),
-    openModeSection: $("openModeSection"),
-    promptInput: $("promptInput"),
-    randomPromptBtn: $("randomPromptBtn"),
-    blindToggle: $("blindToggle"),
-    revealBtn: $("revealBtn"),
-    runPromptBtn: $("runPromptBtn"),
-    quizModeSection: $("quizModeSection"),
-    quizSetup: $("quizSetup"),
-    quizPacks: $("quizPacks"),
-    quizActiveBar: $("quizActiveBar"),
-    quizRoundTag: $("quizRoundTag"),
-    quizQuestionText: $("quizQuestionText"),
-    quizCancelBtn: $("quizCancelBtn"),
-    quizNextBtn: $("quizNextBtn"),
-    podiumPanel: $("podiumPanel"),
-    resultsSection: $("resultsSection"),
-    statusLine: $("statusLine"),
-    sortControls: $("sortControls"),
-    copyMdBtn: $("copyMdBtn"),
-    resultsList: $("resultsList"),
-    toast: $("toast")
+  const DEMO = window.DEMO_DATA || { models: [], prompts: { fr: [], en: [] }, quizPacks: [] };
+
+  const DEFAULT_CATALOG = [
+    { id: "nvidia/nemotron-3-super-120b-a12b:free", name: "Nemotron 3 Super 120B", pin: 0, pout: 0, tier: "free" },
+    { id: "meta-llama/llama-3.3-70b-instruct:free", name: "Llama 3.3 70B", pin: 0, pout: 0, tier: "free" },
+    { id: "google/gemma-3-27b-it:free", name: "Gemma 3 27B", pin: 0, pout: 0, tier: "free" },
+    { id: "mistralai/mistral-small-3.1-24b-instruct:free", name: "Mistral Small 3.1 24B", pin: 0, pout: 0, tier: "free" },
+    { id: "qwen/qwen3-32b:free", name: "Qwen 3 32B", pin: 0, pout: 0, tier: "free" },
+    { id: "deepseek/deepseek-chat-v3-0324", name: "DeepSeek V3", pin: 0.27, pout: 1.1, tier: "budget" },
+    { id: "google/gemini-2.5-flash", name: "Gemini 2.5 Flash", pin: 0.15, pout: 0.6, tier: "budget" },
+    { id: "openai/gpt-4o-mini", name: "GPT-4o Mini", pin: 0.15, pout: 0.6, tier: "budget" },
+    { id: "anthropic/claude-3.5-haiku", name: "Claude 3.5 Haiku", pin: 0.8, pout: 4.0, tier: "budget" },
+    { id: "openai/gpt-4.1", name: "GPT-4.1", pin: 2.0, pout: 8.0, tier: "flagship" },
+    { id: "anthropic/claude-sonnet-4", name: "Claude Sonnet 4", pin: 3.0, pout: 15.0, tier: "flagship" },
+    { id: "google/gemini-2.5-pro", name: "Gemini 2.5 Pro", pin: 1.25, pout: 10.0, tier: "flagship" },
+  ];
+
+  const RANDOM_QS = {
+    fr: [
+      "Explique la différence entre latence et débit réseau en 3 phrases.",
+      "Écris une fonction Python qui déduplique une liste en gardant l'ordre, et donne sa complexité.",
+      "Quel est le résultat de 17 × 23 ? Réponds uniquement par le nombre.",
+      "Écris un email professionnel de 3 phrases pour reporter une réunion client à vendredi 10h.",
+      "Compare REST et GraphQL en 3 points clés.",
+      "Détecte et corrige le bug : for i in range(len(lst)): print(lst[i+1])",
+      "Explique le théorème de Pythagore à un enfant de 10 ans en 3 phrases.",
+    ],
+    en: [
+      "Explain the difference between network latency and throughput in 3 sentences.",
+      "Write a Python function to deduplicate a list while preserving order, and state its complexity.",
+      "What is 17 × 23? Reply with the number only.",
+      "Write a polite 3-sentence email rescheduling tomorrow's client review to Friday at 10:00.",
+      "Compare REST and GraphQL in 3 key bullet points.",
+      "Spot and fix the bug: for i in range(len(lst)): print(lst[i+1])",
+    ],
   };
 
-  const t = (key, ...args) => {
-    const val = (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
-    return typeof val === "function" ? val(...args) : val;
+  const state = {
+    lang: localStorage.getItem("arena_lang") || "fr",
+    mode: "open", // "open" | "quiz"
+    apiKey: localStorage.getItem("openrouter_api_key") || "",
+    hasServerKey: false,
+    ollamaModels: [],
+    catalog: [...DEFAULT_CATALOG],
+    lineup: DEFAULT_CATALOG.slice(0, 5).map((m) => ({ id: m.id, paused: false })),
+    results: {}, // modelId -> { status, text, sec, cost, tokens, error, voted, expanded, aliasLetter }
+    blind: false,
+    revealed: false,
+    running: false,
+    filter: "all",
+    quiz: null, // { pack, round, votes: {}, stats: {} }
   };
 
-  let toastTimer = null;
-  function showToast(msg) {
-    el.toast.textContent = msg;
-    el.toast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2600);
+  const esc = (s) =>
+    String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function pixelTrophySvg(num, fill, baseFill, glow) {
+    return `<span class="cup-wrap" style="filter:drop-shadow(0 0 8px ${glow});">
+      <svg width="52" height="52" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="image-rendering:pixelated;" aria-hidden="true">
+        <rect x="4" y="1" width="8" height="2" fill="${fill}"/>
+        <rect x="2" y="2" width="2" height="5" fill="${fill}"/>
+        <rect x="12" y="2" width="2" height="5" fill="${fill}"/>
+        <rect x="4" y="3" width="8" height="6" fill="${fill}"/>
+        <rect x="5" y="3" width="2" height="2" fill="#ffffff" fill-opacity="0.35"/>
+        <rect x="6" y="9" width="4" height="2" fill="${fill}"/>
+        <rect x="7" y="11" width="2" height="2" fill="${fill}"/>
+        <rect x="4" y="13" width="8" height="2" fill="${baseFill}"/>
+        <rect x="3" y="15" width="10" height="1" fill="#000000" fill-opacity="0.55"/>
+      </svg>
+      <span class="cup-num">${num}</span>
+    </span>`;
   }
 
-  function isDemoMode() {
-    return !state.apiKey && !state.serverHasKey;
+  function playBling() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [987.77, 1318.51].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.08 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.3);
+      });
+      setTimeout(() => ctx.close().catch(() => {}), 500);
+    } catch {}
   }
 
-  function getModelById(id) {
-    return state.catalog.find((m) => m.id === id) ||
-      state.ollamaModels.find((m) => m.id === id) ||
-      { id, name: id.split("/").pop(), pin: null, pout: null, tier: "other" };
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  function getModel(id) {
+    return state.catalog.find((m) => m.id === id) || { id, name: id.split("/").pop(), pin: 0, pout: 0, tier: "free" };
   }
 
   function formatPrice(m) {
-    if (m.tier === "local" || m.id.startsWith("ollama/")) return t("localLabel");
-    if (m.pin === 0 && m.pout === 0) return t("freeLabel");
-    if (m.pin == null || m.pout == null) return "—";
-    const f = (v) => (v < 0.1 ? v.toFixed(3) : v.toFixed(2));
-    return `$${f(m.pin)}/$${f(m.pout)}`;
+    if (m.tier === "local" || m.id.startsWith("ollama/")) return "local";
+    if (!m.pin && !m.pout) return state.lang === "fr" ? "gratuit" : "free";
+    return `$${Number(m.pin).toFixed(2)} / $${Number(m.pout).toFixed(2)}`;
   }
 
-  function formatCost(cost, isFreeOrLocal) {
-    if (isFreeOrLocal || cost === 0) return "$0";
-    if (cost == null || isNaN(cost)) return "—";
-    if (cost < 0.001) return `$${cost.toFixed(6)}`;
-    if (cost < 0.01) return `$${cost.toFixed(5)}`;
-    return `$${cost.toFixed(4)}`;
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+  function formatCost(cost, isFree) {
+    if (cost == null) return "—";
+    if (isFree || cost === 0) return "$0";
+    return cost < 0.01 ? `$${cost.toFixed(6)}` : `$${cost.toFixed(4)}`;
   }
 
   function renderMarkdown(raw) {
-    const text = String(raw || "").replace(/\r\n/g, "\n");
-    const codeBlocks = [];
-    const withPlaceholders = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
-      const idx = codeBlocks.length;
-      codeBlocks.push(`<pre><code class="lang-${escapeHtml(lang)}">${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`);
-      return `\n@@CODEBLOCK_${idx}@@\n`;
+    let h = esc(raw || "");
+    h = h.replace(/```(\w*)\n([\s\S]*?)```/g, "<pre><code>$2</code></pre>");
+    h = h.replace(/`([^`]+)`/g, "<code>$1</code>");
+    h = h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    h = h.replace(/\n/g, "<br>");
+    return h;
+  }
+
+  function isBlindActive() {
+    return (state.mode === "quiz" && state.quiz && !state.revealed) || (state.mode === "open" && state.blind && !state.revealed);
+  }
+
+  function updateKeyUI() {
+    const btn = $("keyToggleBtn");
+    const lbl = $("keyStatusLabel");
+    const live = Boolean(state.apiKey || state.hasServerKey);
+    btn.classList.toggle("key-live", live);
+    btn.classList.toggle("key-demo", !live);
+    lbl.textContent = live
+      ? (state.apiKey ? "OpenRouter Live" : "Local Key")
+      : (state.lang === "fr" ? "Mode Démo" : "Demo Mode");
+    $("serverKeyNote").hidden = !state.hasServerKey;
+  }
+
+  function setStatus(msg) {
+    $("statusLine").textContent = msg;
+  }
+
+  /* ---- Render 6-column v1-local Table with Real-Time FLIP Reordering ---- */
+  function renderTable() {
+    const grid = $("arenaGrid");
+    // 1. FLIP: record current vertical positions before reordering
+    const prevTops = new Map();
+    grid.querySelectorAll(".row[data-mid]").forEach((el) => {
+      prevTops.set(el.dataset.mid, el.getBoundingClientRect().top);
     });
 
-    const lines = withPlaceholders.split("\n");
-    const out = [];
-    let listType = null;
-    const closeList = () => { if (listType) { out.push(`</${listType}>`); listType = null; } };
-    const inline = (s) => escapeHtml(s)
-      .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    grid.innerHTML = "";
+    const blind = isBlindActive();
 
-    for (const line of lines) {
-      const trimmed = line.trim();
-      const cbMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
-      if (cbMatch) { closeList(); out.push(codeBlocks[Number(cbMatch[1])]); continue; }
-      if (!trimmed) { closeList(); continue; }
-      const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
-      if (ulMatch) {
-        if (listType !== "ul") { closeList(); listType = "ul"; out.push("<ul>"); }
-        out.push(`<li>${inline(ulMatch[1])}</li>`);
-        continue;
-      }
-      const olMatch = trimmed.match(/^\d+[.)]\s+(.*)$/);
-      if (olMatch) {
-        if (listType !== "ol") { closeList(); listType = "ol"; out.push("<ol>"); }
-        out.push(`<li>${inline(olMatch[1])}</li>`);
-        continue;
-      }
-      closeList();
-      const hMatch = trimmed.match(/^#{1,4}\s+(.*)$/);
-      out.push(hMatch ? `<p><strong>${inline(hMatch[1])}</strong></p>` : `<p>${inline(trimmed)}</p>`);
+    // Compute rankings & trophies for completed results
+    const doneIds = state.lineup
+      .map((e) => e.id)
+      .filter((id) => state.results[id] && state.results[id].status === "done");
+    const bySpeed = [...doneIds].sort((a, b) => (state.results[a].sec ?? 999) - (state.results[b].sec ?? 999));
+    const fastestId = bySpeed[0] || null;
+    const cheapestId = doneIds.length
+      ? [...doneIds].sort((a, b) => (state.results[a].cost ?? 999) - (state.results[b].cost ?? 999))[0]
+      : null;
+
+    // Sort lineup display order in real time: finished (by speed) -> pending -> idle/paused
+    const hasAnyResult = Object.keys(state.results).length > 0;
+    const orderedEntries = state.lineup.map((entry, idx) => ({ entry, idx }));
+    if (hasAnyResult) {
+      orderedEntries.sort((a, b) => {
+        const ra = state.results[a.entry.id];
+        const rb = state.results[b.entry.id];
+        const sa = ra ? (ra.status === "done" ? 0 : ra.status === "pending" ? 1 : 2) : 3;
+        const sb = rb ? (rb.status === "done" ? 0 : rb.status === "pending" ? 1 : 2) : 3;
+        if (sa !== sb) return sa - sb;
+        if (sa === 0) return (ra.sec ?? 999) - (rb.sec ?? 999);
+        return a.idx - b.idx;
+      });
     }
-    closeList();
-    return out.join("");
-  }
 
-  // ---------- i18n & Theme ----------
-  function applyTheme() {
-    document.documentElement.setAttribute("data-theme", state.theme);
-    el.themeToggleBtn.textContent = state.theme === "dark" ? t("themeToPaper") : t("themeToDark");
-  }
+    orderedEntries.forEach(({ entry, idx }) => {
+      const m = getModel(entry.id);
+      const r = state.results[entry.id];
+      const rankIdx = r && r.status === "done" ? bySpeed.indexOf(entry.id) + 1 : 0;
 
-  function applyI18n() {
-    document.documentElement.lang = state.lang;
-    el.langToggleBtn.textContent = state.lang === "en" ? "FR" : "EN";
-    document.querySelectorAll("[data-i18n]").forEach((node) => {
-      const key = node.getAttribute("data-i18n");
-      const val = t(key);
-      if (typeof val === "string") node.textContent = val;
-    });
-    el.pickerSearch.placeholder = t("searchPlaceholder");
-    el.promptInput.placeholder = t("promptPlaceholder");
-    applyTheme();
-    updateKeyStatusUI();
-    updateCustomizeLabel();
-    renderLineup();
-    renderQuizPacks();
-    if (state.quiz.active && !state.quiz.finished) updateQuizBar();
-    if (state.quiz.finished) renderPodium();
-    if (state.results.length) renderResults();
-  }
+      const row = document.createElement("div");
+      row.dataset.mid = entry.id;
+      row.className =
+        "row" +
+        (entry.paused ? " paused" : "") +
+        (rankIdx === 1 ? " rank-1" : "") +
+        (r && r.voted ? " voted" : "");
 
-  function updateCustomizeLabel() {
-    el.customizeBtnLabel.textContent = el.lineupDrawer.hidden ? t("customizeModels") : t("hideModels");
-  }
+      // 1. Rank (bigger trophy + mini LED progress bar)
+      const rankCell = document.createElement("div");
+      rankCell.className = "rank";
+      let badgeHtml = "—";
+      if (rankIdx === 1) badgeHtml = `<span class="rank-badge r1">${pixelTrophySvg(1, "#ffcc00", "#00f0ff", "rgba(255,204,0,0.5)")}</span>`;
+      else if (rankIdx === 2) badgeHtml = `<span class="rank-badge r2">${pixelTrophySvg(2, "#cbd5e1", "#94a3b8", "rgba(203,213,225,0.35)")}</span>`;
+      else if (rankIdx === 3) badgeHtml = `<span class="rank-badge r3">${pixelTrophySvg(3, "#e07b24", "#b45309", "rgba(224,123,36,0.35)")}</span>`;
+      else if (rankIdx > 3) badgeHtml = `<span class="rank-badge ro">#${rankIdx}</span>`;
+      else if (r && r.status === "pending") badgeHtml = `<span class="rank-badge ro"><span class="cup">⏳</span></span>`;
 
-  function updateKeyStatusUI() {
-    const demo = isDemoMode();
-    el.keyToggleBtn.classList.toggle("key-demo", demo);
-    el.keyToggleBtn.classList.toggle("key-ready", !demo);
-    el.keyStatusLabel.textContent = state.apiKey
-      ? t("keyReady")
-      : (state.serverHasKey ? t("keyServer") : t("keyDemo"));
-    el.demoHintInline.hidden = !demo;
-    el.serverKeyNote.hidden = !state.serverHasKey;
-  }
-
-  // ---------- Catalog Loading ----------
-  async function loadBackendConfig() {
-    try {
-      const r = await fetch("/api/config", { cache: "no-store" });
-      if (!r.ok) return;
-      const cfg = await r.json();
-      state.serverLocal = true;
-      state.serverHasKey = Boolean(cfg.hasServerKey);
-      if (Array.isArray(cfg.ollamaModels) && cfg.ollamaModels.length) {
-        state.ollamaModels = cfg.ollamaModels.map((name) => ({
-          id: `ollama/${name}`,
-          name: `${name} (Ollama)`,
-          pin: 0,
-          pout: 0,
-          tier: "local"
-        }));
-        el.presetOllamaBtn.hidden = false;
-        el.filterLocalBtn.hidden = false;
+      let ledHtml = "";
+      if (r && (r.status === "pending" || r.status === "done")) {
+        const isPending = r.status === "pending";
+        const segs = Array.from({ length: 8 }, (_, i) => {
+          if (isPending) return `<span class="mini-led-seg"></span>`;
+          const cls = i < 3 ? "lit-low" : i < 6 ? "lit-mid" : "lit-high";
+          return `<span class="mini-led-seg ${cls}"></span>`;
+        }).join("");
+        ledHtml = `<div class="mini-led-track ${isPending ? "is-active" : ""}" aria-hidden="true">${segs}</div>`;
       }
-      updateKeyStatusUI();
-      renderLineup();
-    } catch {
-      // Pure static hosting
-    }
-  }
+      rankCell.innerHTML = `${badgeHtml}${ledHtml}`;
 
-  async function loadOpenRouterCatalog() {
-    try {
-      const r = await fetch("https://openrouter.ai/api/v1/models");
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const json = await r.json();
-      const raw = Array.isArray(json.data) ? json.data : [];
-      const parsed = [];
-      for (const m of raw) {
-        if (!m.id || !m.name) continue;
-        const pin = Number(m.pricing?.prompt ?? 0) * 1_000_000;
-        const pout = Number(m.pricing?.completion ?? 0) * 1_000_000;
-        if (isNaN(pin) || isNaN(pout) || pin < 0 || pout < 0) continue;
-        let tier = "other";
-        if (m.id.endsWith(":free") || (pin === 0 && pout === 0)) tier = "free";
-        else if (pin <= 0.5 && pout <= 1.5) tier = "budget";
-        else if (pin >= 1.0) tier = "flagship";
-        parsed.push({
-          id: m.id,
-          name: m.name.replace(/^\s*[^:]+:\s*/, "").replace(/\s*\(free\)\s*$/i, "").trim() || m.name,
-          pin: Math.round(pin * 1000) / 1000,
-          pout: Math.round(pout * 1000) / 1000,
-          tier
-        });
-      }
-      if (parsed.length > 20) {
-        const favIds = new Set(window.ARENA_DATA.fallbackModels.map((x) => x.id));
-        const liveMap = new Map(parsed.map((x) => [x.id, x]));
-        const ordered = [];
-        for (const f of window.ARENA_DATA.fallbackModels) {
-          if (liveMap.has(f.id)) ordered.push(liveMap.get(f.id));
-        }
-        for (const m of parsed) {
-          if (!favIds.has(m.id)) ordered.push(m);
-        }
-        state.catalog = ordered;
-        el.catalogBadge.textContent = t("catalogBadge", parsed.length);
-        const validIds = new Set(state.catalog.map((x) => x.id));
-        if (!state.lineup.some((item) => validIds.has(item.id) || item.id.startsWith("ollama/"))) {
-          applyPreset("free");
-        } else {
-          renderLineup();
-        }
-        if (!el.lineupDrawer.hidden) renderPicker();
-        return;
-      }
-    } catch {
-      // Keep fallback curated list
-    }
-    el.catalogBadge.textContent = t("catalogBadge", state.catalog.length);
-  }
-
-  // ---------- Lineup & Presets ----------
-  function applyPreset(preset) {
-    state.activePreset = preset;
-    let picked = [];
-    const freeList = state.catalog.filter((m) => m.tier === "free");
-    const budgetList = state.catalog.filter((m) => m.tier === "budget");
-    const flagshipList = state.catalog.filter((m) => m.tier === "flagship");
-
-    if (preset === "free") picked = freeList.slice(0, 5);
-    else if (preset === "budget") picked = budgetList.slice(0, 5);
-    else if (preset === "flagship") picked = flagshipList.slice(0, 4);
-    else if (preset === "mixed") picked = [...freeList.slice(0, 2), ...budgetList.slice(0, 2), ...flagshipList.slice(0, 1)];
-    else if (preset === "ollama") picked = state.ollamaModels.slice(0, 5);
-    if (!picked.length) picked = state.catalog.slice(0, 5);
-
-    state.lineup = picked.map((m) => ({ id: m.id, paused: false }));
-    document.querySelectorAll("#presetGroup .chip").forEach((c) => {
-      c.classList.toggle("active", c.dataset.preset === preset);
-    });
-    renderLineup();
-    if (!el.lineupDrawer.hidden) renderPicker();
-  }
-
-  function renderLineup() {
-    const active = state.lineup.filter((x) => !x.paused);
-    const previewNames = active.slice(0, 3).map((x) => getModelById(x.id).name);
-    const extra = active.length > 3 ? ` +${active.length - 3}` : "";
-    el.lineupSummaryText.textContent = active.length
-      ? `${previewNames.join(", ")}${extra}`
-      : "0";
-
-    el.lineupList.innerHTML = "";
-    state.lineup.forEach((entry, idx) => {
-      const m = getModelById(entry.id);
-      const pill = document.createElement("div");
-      pill.className = "model-pill" + (entry.paused ? " paused" : "");
+      // 2. Model selector (▶ + <select> + ✕)
+      const mh = document.createElement("div");
+      mh.className = "mh";
+      const mtop = document.createElement("div");
+      mtop.className = "mtop";
 
       const tog = document.createElement("button");
       tog.type = "button";
-      tog.className = "icon-btn";
+      tog.className = "tog " + (entry.paused ? "off" : "on");
       tog.textContent = entry.paused ? "⏸" : "▶";
+      tog.title = entry.paused ? "Activer" : "Mettre en pause";
       tog.addEventListener("click", () => {
         entry.paused = !entry.paused;
-        renderLineup();
+        renderTable();
       });
 
-      const name = document.createElement("span");
-      name.className = "model-pill-name";
-      name.textContent = m.name;
-      name.title = m.id;
-
-      const price = document.createElement("span");
-      price.className = "model-pill-price" + (m.tier === "free" || m.tier === "local" ? " free" : "");
-      price.textContent = formatPrice(m);
+      const sel = document.createElement("select");
+      sel.className = "sel";
+      if (blind) {
+        const opt = document.createElement("option");
+        opt.textContent = `Contender ${String.fromCharCode(65 + idx)}`;
+        sel.appendChild(opt);
+        sel.disabled = true;
+      } else {
+        state.catalog.slice(0, 80).forEach((cm) => {
+          const opt = document.createElement("option");
+          opt.value = cm.id;
+          opt.textContent = `${cm.name} — ${formatPrice(cm)}`;
+          if (cm.id === entry.id) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        if (!state.catalog.slice(0, 80).some((cm) => cm.id === entry.id)) {
+          const opt = document.createElement("option");
+          opt.value = entry.id;
+          opt.textContent = `${m.name} — ${formatPrice(m)}`;
+          opt.selected = true;
+          sel.prepend(opt);
+        }
+        sel.addEventListener("change", () => {
+          entry.id = sel.value;
+          delete state.results[entry.id];
+          renderTable();
+        });
+      }
 
       const rm = document.createElement("button");
       rm.type = "button";
-      rm.className = "icon-btn remove";
+      rm.className = "rm";
       rm.textContent = "✕";
+      rm.title = "Supprimer cette ligne";
       rm.disabled = state.lineup.length <= 1;
       rm.addEventListener("click", () => {
-        if (state.lineup.length <= 1) { showToast(t("toastMinModels")); return; }
+        if (state.lineup.length <= 1) return;
         state.lineup.splice(idx, 1);
-        state.activePreset = null;
-        document.querySelectorAll("#presetGroup .chip").forEach((c) => c.classList.remove("active"));
-        renderLineup();
-        renderPicker();
+        renderTable();
       });
 
-      pill.append(tog, name, price, rm);
-      el.lineupList.appendChild(pill);
+      mtop.append(tog, sel, rm);
+      const mid = document.createElement("div");
+      mid.className = "mid";
+      mid.textContent = blind ? "Identité masquée" : entry.id;
+      mh.append(mtop, mid);
+
+      // 3. Price /1M
+      const priceCell = document.createElement("div");
+      priceCell.className = "price";
+      priceCell.textContent = blind ? "—" : formatPrice(m);
+
+      // 4. Cost
+      const costCell = document.createElement("div");
+      const isFree = m.tier === "free" || m.tier === "local" || entry.id.startsWith("ollama/");
+      costCell.className = "cost" + (isFree || (r && r.cost === 0) ? " zero" : "");
+      costCell.textContent = r && r.status === "done" && !blind ? formatCost(r.cost, isFree) : "—";
+
+      // 5. Speed
+      const tmCell = document.createElement("div");
+      tmCell.className = "tm";
+      if (r && r.status === "pending") {
+        tmCell.innerHTML = `…<span class="vu-meter active"><span class="vu-bar"></span><span class="vu-bar"></span><span class="vu-bar"></span></span>`;
+      } else {
+        tmCell.textContent = r && r.sec != null ? `${r.sec.toFixed(2)}s` : "—";
+      }
+
+      // 6. Response + Trophies + Vote
+      const respCol = document.createElement("div");
+      respCol.className = "resp-col";
+
+      const resp = document.createElement("div");
+      if (!r) {
+        resp.className = "resp pending";
+        resp.textContent = state.lang === "fr" ? "Tape une question pour lancer." : "Type a question to launch.";
+      } else if (r.status === "pending") {
+        resp.className = "resp pending";
+        resp.innerHTML = `${state.lang === "fr" ? "Réflexion en cours" : "Thinking"}<span class="retro-cursor"></span>`;
+      } else if (r.status === "error") {
+        resp.className = "resp error";
+        resp.textContent = r.error;
+      } else {
+        const isLong = (r.text || "").length > 420;
+        resp.className = "resp" + (isLong && !r.expanded ? " collapsed" : "");
+        resp.innerHTML = renderMarkdown(r.text);
+
+        const bar = document.createElement("div");
+        bar.className = "resp-meta-bar";
+
+        if (r.voted) bar.insertAdjacentHTML("beforeend", `<span class="trophy">🏆 Champion</span>`);
+        if (entry.id === fastestId && doneIds.length > 1) bar.insertAdjacentHTML("beforeend", `<span class="trophy fast">⚡ Rapide</span>`);
+        if (!blind && entry.id === cheapestId && doneIds.length > 1) bar.insertAdjacentHTML("beforeend", `<span class="trophy val">💰 Valeur</span>`);
+
+        const voteBtn = document.createElement("button");
+        voteBtn.type = "button";
+        voteBtn.className = "vote-btn" + (r.voted ? " active" : "");
+        voteBtn.textContent = r.voted ? "👍 Voté" : "👍 Meilleure";
+        voteBtn.addEventListener("click", () => {
+          const prev = r.voted;
+          Object.values(state.results).forEach((x) => { x.voted = false; });
+          r.voted = !prev;
+          if (state.quiz && r.voted) {
+            state.quiz.votes[state.quiz.round] = entry.id;
+            $("quizNextBtn").disabled = false;
+          }
+          renderTable();
+        });
+        bar.appendChild(voteBtn);
+
+        if (isLong) {
+          const exp = document.createElement("button");
+          exp.type = "button";
+          exp.className = "vote-btn";
+          exp.textContent = r.expanded ? "Réduire" : "Lire tout";
+          exp.addEventListener("click", () => { r.expanded = !r.expanded; renderTable(); });
+          bar.appendChild(exp);
+        }
+
+        if (r.tokens) {
+          const tk = document.createElement("span");
+          tk.className = "mid";
+          tk.textContent = r.tokens;
+          bar.appendChild(tk);
+        }
+
+        respCol.append(resp, bar);
+      }
+      if (!respCol.contains(resp)) respCol.appendChild(resp);
+
+      row.append(rankCell, mh, priceCell, costCell, tmCell, respCol);
+      grid.appendChild(row);
     });
+
+    // 2. FLIP: smoothly animate rows gliding to their new vertical positions
+    if (prevTops.size) {
+      grid.querySelectorAll(".row[data-mid]").forEach((el) => {
+        const oldTop = prevTops.get(el.dataset.mid);
+        if (oldTop == null) return;
+        const delta = oldTop - el.getBoundingClientRect().top;
+        if (Math.abs(delta) < 1) return;
+        el.style.transition = "none";
+        el.style.transform = `translateY(${delta}px)`;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+            el.style.transform = "";
+          });
+        });
+      });
+    }
+
+    $("copyMdBtn").hidden = doneIds.length === 0;
+    $("revealBtn").hidden = !isBlindActive() || doneIds.length === 0;
   }
 
-  function renderPicker() {
-    const allModels = [...state.ollamaModels, ...state.catalog];
-    const q = state.pickerSearch.trim().toLowerCase();
-    const selectedIds = new Set(state.lineup.map((x) => x.id));
+  /* ---- Execution Engine (Demo / OpenRouter BYOK / Local Ollama) ---- */
+  async function callOneModel(modelId, question) {
+    const start = performance.now();
 
-    const filtered = allModels.filter((m) => {
-      if (state.pickerFilter !== "all" && m.tier !== state.pickerFilter) return false;
+    // Local Ollama or local server key
+    if (modelId.startsWith("ollama/") || (!state.apiKey && state.hasServerKey)) {
+      const r = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: modelId, question }),
+      });
+      const d = await r.json();
+      if (!r.ok || d.error) throw new Error(d.error || `HTTP ${r.status}`);
+      return d;
+    }
+
+    // Demo Mode (no API key)
+    if (!state.apiKey) {
+      const delay = 450 + Math.random() * 1100;
+      await new Promise((res) => setTimeout(res, delay));
+      const m = getModel(modelId);
+      const demoPool = (DEMO.demoAnswers && (DEMO.demoAnswers[state.lang] || DEMO.demoAnswers.en)) || null;
+      const sample =
+        (demoPool && demoPool[Math.floor(Math.random() * demoPool.length)]) ||
+        `[Mode Démo — ${m.name}] Réponse simulée pour : « ${question.slice(0, 90)} ». Ajoute ta clé OpenRouter gratuite (en haut à droite) pour lancer les vrais modèles en direct.`;
+      return {
+        text: sample,
+        sec: (performance.now() - start) / 1000,
+        cost: 0,
+        tokens: "demo",
+      };
+    }
+
+    // Direct OpenRouter BYOK call
+    const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${state.apiKey}`,
+        "HTTP-Referer": location.origin,
+        "X-Title": "Model Arena",
+      },
+      body: JSON.stringify({
+        model: modelId,
+        messages: [{ role: "user", content: question }],
+        temperature: 0.3,
+        max_tokens: 900,
+        usage: { include: true },
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || data.error) throw new Error((data.error && data.error.message) || `HTTP ${resp.status}`);
+    const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "(réponse vide)";
+    const u = data.usage || {};
+    const m = getModel(modelId);
+    const cost = ((u.prompt_tokens || 0) / 1e6) * (m.pin || 0) + ((u.completion_tokens || 0) / 1e6) * (m.pout || 0);
+    return {
+      text: text.trim(),
+      sec: (performance.now() - start) / 1000,
+      cost,
+      tokens: u.prompt_tokens || u.completion_tokens ? `${u.prompt_tokens || 0}→${u.completion_tokens || 0} tok` : "",
+    };
+  }
+
+  async function runArena(questionText) {
+    const q = (questionText ?? $("promptInput").value).trim();
+    if (!q || state.running) return;
+    const active = state.lineup.filter((e) => !e.paused);
+    if (!active.length) return toast("Active au moins un modèle (▶).");
+
+    state.running = true;
+    state.revealed = false;
+    state.results = {};
+    active.forEach((e) => { state.results[e.id] = { status: "pending" }; });
+    $("runPromptBtn").disabled = true;
+    if ($("globalLed")) $("globalLed").classList.add("running");
+    setStatus(`Envoi à ${active.length} modèles…`);
+    renderTable();
+
+    let done = 0;
+    let blingPlayed = false;
+    await Promise.all(
+      active.map(async (e) => {
+        try {
+          const res = await callOneModel(e.id, q);
+          state.results[e.id] = { status: "done", ...res, voted: false, expanded: false };
+          if (!blingPlayed) {
+            blingPlayed = true;
+            playBling();
+          }
+        } catch (err) {
+          state.results[e.id] = { status: "error", error: String(err.message || err).slice(0, 240) };
+        }
+        done++;
+        setStatus(done < active.length ? `Réponses reçues : ${done}/${active.length}…` : `Terminé (${done}/${active.length}).`);
+        renderTable();
+      })
+    );
+
+    state.running = false;
+    $("runPromptBtn").disabled = false;
+    if ($("globalLed")) $("globalLed").classList.remove("running");
+  }
+
+  /* ---- Catalog Picker ---- */
+  function renderPicker() {
+    const q = ($("pickerSearch").value || "").trim().toLowerCase();
+    const grid = $("pickerGrid");
+    grid.innerHTML = "";
+    const inLineup = new Set(state.lineup.map((e) => e.id));
+
+    const filtered = state.catalog.filter((m) => {
+      if (state.filter !== "all" && m.tier !== state.filter) return false;
       if (q && !m.name.toLowerCase().includes(q) && !m.id.toLowerCase().includes(q)) return false;
       return true;
     }).slice(0, 60);
 
-    el.pickerGrid.innerHTML = "";
-    for (const m of filtered) {
-      const isSel = selectedIds.has(m.id);
-      const item = document.createElement("button");
-      item.type = "button";
-      item.className = "picker-item" + (isSel ? " selected" : "");
-      item.innerHTML = `
-        <div class="picker-item-main">
-          <div class="picker-item-name">${escapeHtml(m.name)}</div>
-          <div class="picker-item-id">${escapeHtml(m.id)}</div>
-        </div>
-        <span class="picker-item-price ${m.tier === "free" || m.tier === "local" ? "free" : ""}">${escapeHtml(formatPrice(m))}</span>
-      `;
-      item.addEventListener("click", () => {
-        if (isSel) {
-          if (state.lineup.length <= 1) { showToast(t("toastMinModels")); return; }
-          state.lineup = state.lineup.filter((x) => x.id !== m.id);
+    filtered.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "picker-item" + (inLineup.has(m.id) ? " in-lineup" : "");
+      btn.innerHTML = `<span>${esc(m.name)}</span><span class="mid">${esc(formatPrice(m))}</span>`;
+      btn.addEventListener("click", () => {
+        const idx = state.lineup.findIndex((e) => e.id === m.id);
+        if (idx >= 0) {
+          if (state.lineup.length > 1) state.lineup.splice(idx, 1);
         } else {
-          if (state.lineup.length >= MAX_MODELS) { showToast(t("toastMaxModels")); return; }
           state.lineup.push({ id: m.id, paused: false });
         }
-        state.activePreset = null;
-        document.querySelectorAll("#presetGroup .chip").forEach((c) => c.classList.remove("active"));
-        renderLineup();
+        renderTable();
         renderPicker();
       });
-      el.pickerGrid.appendChild(item);
-    }
-  }
-
-  // ---------- Model Execution ----------
-  function pickDemoAnswer(prompt, profileIdx) {
-    const profiles = window.ARENA_DATA.demoProfiles;
-    const p = profiles[profileIdx % profiles.length];
-    const bank = (p.answers && p.answers[state.lang]) || p.answers.en || p.answers;
-    const low = prompt.toLowerCase();
-    let text = bank.generic;
-    if (low.includes("bat") || low.includes("raquette") || low.includes("1.10") || low.includes("1,10")) {
-      text = bank.bat;
-    } else if (low.includes("range(len(") || low.includes("bug") || low.includes("indexerror")) {
-      text = bank.bug;
-    } else if (low.includes("https") || low.includes("shop") || low.includes("commerçant")) {
-      text = bank.https;
-    }
-    const [minMs, maxMs] = p.delayMs;
-    const delay = Math.round(minMs + Math.random() * (maxMs - minMs));
-    return { text, delay, pinTok: p.tokens[0], poutTok: p.tokens[1] };
-  }
-
-  async function callSingleModel(model, question, profileIdx) {
-    const start = performance.now();
-
-    if (model.id.startsWith("ollama/")) {
-      if (!state.serverLocal) throw new Error("Local Ollama requires running python3 model_arena_web.py locally.");
-      const r = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: model.id, question })
-      });
-      const data = await r.json();
-      if (!r.ok || data.error) throw new Error(data.error || `HTTP ${r.status}`);
-      return { text: data.text, sec: data.sec ?? (performance.now() - start) / 1000, cost: 0, tokens: data.tokens || "" };
-    }
-
-    if (isDemoMode()) {
-      const sim = pickDemoAnswer(question, profileIdx);
-      await new Promise((res) => setTimeout(res, sim.delay));
-      const cost = model.pin != null ? (sim.pinTok / 1e6) * model.pin + (sim.poutTok / 1e6) * model.pout : 0;
-      return { text: sim.text, sec: sim.delay / 1000, cost, tokens: `${sim.pinTok}→${sim.poutTok} tok` };
-    }
-
-    if (!state.apiKey && state.serverHasKey) {
-      const r = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: model.id, question })
-      });
-      const data = await r.json();
-      if (!r.ok || data.error) throw new Error(data.error || `HTTP ${r.status}`);
-      return { text: data.text, sec: data.sec ?? (performance.now() - start) / 1000, cost: data.cost ?? 0, tokens: data.tokens || "" };
-    }
-
-    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${state.apiKey}`,
-        "HTTP-Referer": window.location.origin,
-        "X-Title": "Model Arena"
-      },
-      body: JSON.stringify({
-        model: model.id,
-        messages: [{ role: "user", content: question }],
-        temperature: 0.3,
-        max_tokens: 900,
-        usage: { include: true }
-      })
+      grid.appendChild(btn);
     });
+  }
 
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data?.error?.message || `HTTP ${r.status}`);
-
-    const choice = data.choices && data.choices[0];
-    let text = choice?.message?.content;
-    if (!text) text = `[Model returned no text — finish_reason: ${choice?.finish_reason || "empty"}]`;
-
-    const pinTok = data.usage?.prompt_tokens || 0;
-    const poutTok = data.usage?.completion_tokens || 0;
-    let cost = 0;
-    if (model.pin != null && model.pout != null) {
-      cost = (pinTok / 1_000_000) * model.pin + (poutTok / 1_000_000) * model.pout;
+  /* ---- Presets ---- */
+  function applyPreset(name) {
+    let pick = [];
+    if (name === "free") pick = state.catalog.filter((m) => m.tier === "free").slice(0, 5);
+    else if (name === "budget") pick = state.catalog.filter((m) => m.tier === "budget").slice(0, 5);
+    else if (name === "flagship") pick = state.catalog.filter((m) => m.tier === "flagship").slice(0, 4);
+    else if (name === "ollama") pick = state.catalog.filter((m) => m.tier === "local").slice(0, 5);
+    else if (name === "mixed") {
+      pick = [
+        ...state.catalog.filter((m) => m.tier === "free").slice(0, 2),
+        ...state.catalog.filter((m) => m.tier === "budget").slice(0, 1),
+        ...state.catalog.filter((m) => m.tier === "flagship").slice(0, 2),
+      ];
     }
-    return { text: text.trim(), sec: (performance.now() - start) / 1000, cost, tokens: pinTok || poutTok ? `${pinTok}→${poutTok} tok` : "" };
+    if (!pick.length) return toast("Aucun modèle disponible pour ce preset.");
+    state.lineup = pick.map((m) => ({ id: m.id, paused: false }));
+    state.results = {};
+    renderTable();
+    toast(`Preset chargé : ${name}`);
   }
 
-  function shuffle(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  async function runBattle(question, { blind = false } = {}) {
-    const active = state.lineup.filter((x) => !x.paused).map((x) => getModelById(x.id));
-    if (!active.length) {
-      el.resultsSection.hidden = false;
-      el.statusLine.textContent = t("statusNoActive");
-      return;
-    }
-
-    const orderedModels = blind ? shuffle(active) : active;
-    const myRunId = ++state.runId;
-    state.isRunning = true;
-    state.currentPrompt = question;
-    state.revealedOpen = !blind;
-
-    const letters = "ABCDEFGH";
-    state.results = orderedModels.map((model, idx) => ({
-      idx,
-      aliasLetter: letters[idx] || String(idx + 1),
-      model,
-      status: "pending",
-      text: "",
-      sec: null,
-      cost: null,
-      tokens: "",
-      error: null,
-      voted: false,
-      expanded: false
-    }));
-
-    el.lineupDrawer.hidden = true;
-    updateCustomizeLabel();
-    el.resultsSection.hidden = false;
-    el.sortControls.hidden = false;
-    el.runPromptBtn.disabled = true;
-    el.runPromptBtn.textContent = t("running");
-    el.revealBtn.hidden = !(state.mode === "open" && blind);
-    el.statusLine.textContent = t("statusCalling", orderedModels.length, isDemoMode());
-
-    renderResults();
-
-    let doneCount = 0;
-    let okCount = 0;
-
-    await Promise.all(state.results.map(async (entry, i) => {
-      try {
-        const res = await callSingleModel(entry.model, question, i);
-        if (state.runId !== myRunId) return;
-        entry.status = "done";
-        entry.text = res.text;
-        entry.sec = res.sec;
-        entry.cost = res.cost;
-        entry.tokens = res.tokens;
-        okCount++;
-      } catch (err) {
-        if (state.runId !== myRunId) return;
-        entry.status = "error";
-        entry.error = err.message || String(err);
-      } finally {
-        if (state.runId !== myRunId) return;
-        doneCount++;
-        el.statusLine.textContent = doneCount < orderedModels.length
-          ? `${doneCount}/${orderedModels.length}…`
-          : t("statusDone", okCount, orderedModels.length, isDemoMode());
-        renderResults();
-      }
-    }));
-
-    if (state.runId !== myRunId) return;
-    state.isRunning = false;
-    el.runPromptBtn.disabled = false;
-    el.runPromptBtn.textContent = t("runArena");
-    if (state.quiz.active) el.quizNextBtn.disabled = false;
-  }
-
-  function isBlindActive() {
-    if (state.quiz.active && !state.quiz.finished) return true;
-    if (state.mode === "open" && state.blindOpen && !state.revealedOpen) return true;
-    return false;
-  }
-
-  function sortedResults() {
-    const list = [...state.results];
-    list.sort((a, b) => {
-      if (a.status === "pending" && b.status !== "pending") return 1;
-      if (b.status === "pending" && a.status !== "pending") return -1;
-      if (a.status === "error" && b.status !== "error") return 1;
-      if (b.status === "error" && a.status !== "error") return -1;
-      if (state.sortBy === "vote" && a.voted !== b.voted) return a.voted ? -1 : 1;
-      if (state.sortBy === "cost" && (a.cost ?? 999) !== (b.cost ?? 999)) return (a.cost ?? 999) - (b.cost ?? 999);
-      return (a.sec ?? 9999) - (b.sec ?? 9999);
-    });
-    return list;
-  }
-
-  function renderResults() {
-    const blind = isBlindActive();
-    const list = sortedResults();
-    el.resultsList.innerHTML = "";
-
-    let rankCounter = 0;
-    for (const r of list) {
-      const row = document.createElement("article");
-      row.className = "result-entry" + (r.voted ? " voted" : "");
-
-      const isRanked = r.status === "done";
-      if (isRanked) rankCounter++;
-      const rankMark = !isRanked ? "--" : `0${rankCounter}`;
-      const displayName = blind ? t("contender", r.aliasLetter) : r.model.name;
-      const isFreeOrLocal = r.model.tier === "free" || r.model.tier === "local";
-
-      const meta = document.createElement("div");
-      meta.className = "result-meta";
-      meta.innerHTML = `
-        <div class="result-rank-row">
-          <span class="rank-badge">${rankMark}</span>
-          <span class="result-model-name" title="${blind ? "" : escapeHtml(r.model.id)}">${escapeHtml(displayName)}</span>
-        </div>
-        <div class="metrics-grid">
-          <span class="metric-chip speed">${r.sec != null ? r.sec.toFixed(2) + "s" : "—"}</span>
-          ${!blind ? `<span class="metric-chip ${isFreeOrLocal ? "free" : ""}">${escapeHtml(formatCost(r.cost, isFreeOrLocal))}</span>` : ""}
-        </div>
-        ${r.tokens ? `<div class="result-tech-meta">${escapeHtml(r.tokens)}</div>` : ""}
-      `;
-
-      if (r.status === "done") {
-        const actions = document.createElement("div");
-        actions.className = "result-actions";
-        const voteBtn = document.createElement("button");
-        voteBtn.type = "button";
-        voteBtn.className = "vote-btn" + (r.voted ? " active" : "");
-        voteBtn.textContent = r.voted ? t("votedBest") : t("voteBest");
-        voteBtn.addEventListener("click", () => {
-          const wasVoted = r.voted;
-          state.results.forEach((x) => { x.voted = false; });
-          r.voted = !wasVoted;
-          renderResults();
-        });
-        actions.appendChild(voteBtn);
-        meta.appendChild(actions);
-      }
-
-      const bodyWrap = document.createElement("div");
-      bodyWrap.className = "result-body-wrap";
-      const body = document.createElement("div");
-
-      if (r.status === "pending") {
-        body.className = "result-body pending pulse-dots";
-        body.textContent = t("thinking");
-      } else if (r.status === "error") {
-        body.className = "result-body error";
-        body.textContent = r.error;
-      } else {
-        const isLong = r.text.length > 420 || (r.text.match(/\n/g) || []).length > 6;
-        body.className = "result-body" + (isLong && !r.expanded ? " collapsed" : "");
-        body.innerHTML = renderMarkdown(r.text);
-        if (isLong) {
-          const expBtn = document.createElement("button");
-          expBtn.type = "button";
-          expBtn.className = "expand-btn";
-          expBtn.textContent = r.expanded ? t("collapse") : t("expand");
-          expBtn.addEventListener("click", () => { r.expanded = !r.expanded; renderResults(); });
-          bodyWrap.append(body, expBtn);
-        }
-      }
-
-      if (!bodyWrap.contains(body)) bodyWrap.appendChild(body);
-      row.append(meta, bodyWrap);
-      el.resultsList.appendChild(row);
-    }
-  }
-
-  // ---------- Mode Switching & Quiz ----------
-  function setMode(mode) {
-    state.mode = mode;
-    el.modeOpenBtn.classList.toggle("active", mode === "open");
-    el.modeQuizBtn.classList.toggle("active", mode === "quiz");
-    el.openModeSection.hidden = mode !== "open";
-    el.quizModeSection.hidden = mode !== "quiz";
-    el.podiumPanel.hidden = !(mode === "quiz" && state.quiz.finished);
-
-    if (mode === "quiz" && !state.quiz.active) {
-      el.resultsSection.hidden = true;
-    } else if (mode === "open") {
-      el.resultsSection.hidden = !state.results.length;
-    }
-  }
+  /* ---- Blind Quiz ---- */
+  const QUIZ_PACKS = [
+    {
+      id: "mix",
+      title: "Quick Mix (3 manches)",
+      desc: "Logique, code & clarté",
+      qs: [
+        "Quel est le résultat de 17 × 23 ? Réponds uniquement par le nombre.",
+        "Écris une fonction Python qui déduplique une liste en gardant l'ordre.",
+        "Explique la différence entre latence et débit réseau en 3 phrases.",
+      ],
+    },
+    {
+      id: "code",
+      title: "Coding & Précision",
+      desc: "Debug, SQL & JSON strict",
+      qs: [
+        "Détecte et corrige le bug : for i in range(len(lst)): print(lst[i+1])",
+        "Donne une requête SQL pour trouver les 3 clients avec le plus grand chiffre d'affaires.",
+        "Retourne un JSON strict avec 3 risques de migration cloud (clés: risk, mitigation).",
+      ],
+    },
+  ];
 
   function renderQuizPacks() {
-    el.quizPacks.innerHTML = "";
-    for (const pack of window.ARENA_DATA.quizPacks) {
-      const info = pack[state.lang] || pack.en;
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "pack-card" + (state.quiz.packId === pack.id ? " active" : "");
-      card.innerHTML = `
-        <span class="pack-title">${escapeHtml(info.title)}</span>
-        <span class="pack-desc">${escapeHtml(info.desc)}</span>
-        <span class="pack-meta">${pack.rounds} rounds · Blind vote → Podium</span>
-      `;
-      card.addEventListener("click", () => startQuiz(pack.id));
-      el.quizPacks.appendChild(card);
-    }
+    const box = $("quizPacks");
+    box.innerHTML = "";
+    QUIZ_PACKS.forEach((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "quiz-pack";
+      b.innerHTML = `<strong>${esc(p.title)}</strong><span>${esc(p.desc)}</span>`;
+      b.addEventListener("click", () => startQuiz(p));
+      box.appendChild(b);
+    });
   }
 
-  function getActivePack() {
-    return window.ARENA_DATA.quizPacks.find((p) => p.id === state.quiz.packId);
+  function startQuiz(pack) {
+    state.quiz = { pack, round: 0, votes: {} };
+    state.revealed = false;
+    $("quizSetup").hidden = true;
+    $("quizActiveBar").hidden = false;
+    $("podiumPanel").hidden = true;
+    runQuizRound();
   }
 
-  function updateQuizBar() {
-    const pack = getActivePack();
-    if (!pack) return;
-    const qs = (pack[state.lang] || pack.en).questions;
-    el.quizRoundTag.textContent = t("quizRoundTag", state.quiz.round + 1, qs.length);
-    el.quizQuestionText.textContent = qs[state.quiz.round];
-    el.quizNextBtn.textContent = state.quiz.round + 1 < qs.length ? t("quizNextRound") : t("quizRevealPodium");
+  function runQuizRound() {
+    const q = state.quiz.pack.qs[state.quiz.round];
+    $("quizRoundTag").textContent = `Manche ${state.quiz.round + 1} / ${state.quiz.pack.qs.length} · Noms masqués`;
+    $("quizQuestionText").textContent = q;
+    $("quizNextBtn").disabled = true;
+    $("quizNextBtn").textContent = state.quiz.round === state.quiz.pack.qs.length - 1 ? "Révéler le podium 🏆" : "Manche suivante →";
+    runArena(q);
   }
 
-  async function startQuiz(packId) {
-    state.quiz = { active: true, packId, round: 0, roundsData: [], finished: false };
-    el.quizSetup.hidden = true;
-    el.quizActiveBar.hidden = false;
-    el.podiumPanel.hidden = true;
-    el.quizNextBtn.disabled = true;
-    updateQuizBar();
-    const pack = getActivePack();
-    await runBattle((pack[state.lang] || pack.en).questions[0], { blind: true });
-  }
-
-  async function advanceQuizRound() {
-    const pack = getActivePack();
-    if (!pack) return;
-    state.quiz.roundsData.push(state.results.map((r) => ({ ...r })));
-    const qs = (pack[state.lang] || pack.en).questions;
-
-    if (state.quiz.round + 1 < qs.length) {
-      state.quiz.round++;
-      el.quizNextBtn.disabled = true;
-      updateQuizBar();
-      await runBattle(qs[state.quiz.round], { blind: true });
-    } else {
-      state.quiz.active = false;
-      state.quiz.finished = true;
-      el.quizActiveBar.hidden = true;
-      el.resultsSection.hidden = true;
-      renderPodium();
-    }
-  }
-
-  function computePodiumStats() {
-    const map = new Map();
-    for (const round of state.quiz.roundsData) {
-      for (const r of round) {
-        if (!map.has(r.model.id)) map.set(r.model.id, { model: r.model, votes: 0, totalSec: 0, count: 0, totalCost: 0 });
-        const st = map.get(r.model.id);
-        if (r.voted) st.votes++;
-        if (r.status === "done" && r.sec != null) { st.totalSec += r.sec; st.count++; st.totalCost += r.cost || 0; }
-      }
-    }
-    const rows = [...map.values()].map((s) => ({ ...s, avgSec: s.count ? s.totalSec / s.count : 999 }));
-    rows.sort((a, b) => (b.votes - a.votes) || (a.avgSec - b.avgSec));
-    return rows;
-  }
-
-  function renderPodium() {
-    const rows = computePodiumStats();
-    const qualityWinner = rows.find((r) => r.votes > 0);
-    const fastest = [...rows].filter((r) => r.count > 0).sort((a, b) => a.avgSec - b.avgSec)[0];
-    const bestValue = [...rows].filter((r) => r.count > 0).sort((a, b) => {
-      return ((b.votes + 0.5) / (b.totalCost + 0.0001)) - ((a.votes + 0.5) / (a.totalCost + 0.0001));
-    })[0];
-
-    el.podiumPanel.hidden = false;
-    el.podiumPanel.innerHTML = `
-      <div class="podium-header">
-        <div class="hero-kicker">${escapeHtml(t("podiumKicker"))}</div>
-        <h2>${escapeHtml(t("podiumTitle"))}</h2>
-      </div>
-      <div class="podium-awards">
-        <div class="award-block">
-          <div class="award-label">${escapeHtml(t("awardQuality"))}</div>
-          <div class="award-winner">${escapeHtml(qualityWinner ? qualityWinner.model.name : t("noVotesYet"))}</div>
-          <div class="award-sub">${qualityWinner ? `${qualityWinner.votes}/${state.quiz.roundsData.length} rounds` : "—"}</div>
-        </div>
-        <div class="award-block speed">
-          <div class="award-label">${escapeHtml(t("awardSpeed"))}</div>
-          <div class="award-winner">${escapeHtml(fastest ? fastest.model.name : "—")}</div>
-          <div class="award-sub">${fastest ? `${fastest.avgSec.toFixed(2)}s avg` : "—"}</div>
-        </div>
-        <div class="award-block value">
-          <div class="award-label">${escapeHtml(t("awardValue"))}</div>
-          <div class="award-winner">${escapeHtml(bestValue ? bestValue.model.name : "—")}</div>
-          <div class="award-sub">${bestValue ? formatCost(bestValue.totalCost, bestValue.model.tier === "free") : "—"}</div>
-        </div>
-      </div>
-      <table class="podium-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>${escapeHtml(t("colModel"))}</th>
-            <th>${escapeHtml(t("colVotes"))}</th>
-            <th>${escapeHtml(t("colAvgSpeed"))}</th>
-            <th>${escapeHtml(t("colTotalCost"))}</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.map((r, i) => `
-            <tr>
-              <td class="mono">0${i + 1}</td>
-              <td><strong>${escapeHtml(r.model.name)}</strong><br><span class="result-model-id">${escapeHtml(r.model.id)}</span></td>
-              <td class="mono">${r.votes}</td>
-              <td class="mono">${r.count ? r.avgSec.toFixed(2) + "s" : "—"}</td>
-              <td class="mono">${escapeHtml(formatCost(r.totalCost, r.model.tier === "free"))}</td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
-      <div class="podium-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="downloadPodiumBtn">${escapeHtml(t("downloadCard"))}</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="copyPodiumBtn">${escapeHtml(t("copySummary"))}</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="playAgainBtn">${escapeHtml(t("playAgain"))}</button>
+  function showPodium() {
+    state.revealed = true;
+    const tally = {};
+    Object.values(state.quiz.votes).forEach((id) => { tally[id] = (tally[id] || 0) + 1; });
+    const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+    const winner = sorted[0] ? getModel(sorted[0][0]) : null;
+    $("podiumPanel").innerHTML = `
+      <strong>🏆 Podium final — ${esc(state.quiz.pack.title)}</strong>
+      <div class="podium-cards">
+        <div class="podium-card"><div class="mid">🥇 Vainqueur (votes)</div><strong>${winner ? esc(winner.name) : "—"}</strong></div>
+        <div class="podium-card"><div class="mid">Manches votées</div><strong>${Object.keys(state.quiz.votes).length} / ${state.quiz.pack.qs.length}</strong></div>
       </div>
     `;
-
-    $("downloadPodiumBtn").addEventListener("click", () => downloadPodiumCard(rows));
-    $("copyPodiumBtn").addEventListener("click", () => copyPodiumMarkdown(rows));
-    $("playAgainBtn").addEventListener("click", () => {
-      state.quiz = { active: false, packId: null, round: 0, roundsData: [], finished: false };
-      el.podiumPanel.hidden = true;
-      el.quizSetup.hidden = false;
-      renderQuizPacks();
-    });
+    $("podiumPanel").hidden = false;
+    renderTable();
   }
 
-  // ---------- Exports ----------
-  function copyCurrentMarkdown() {
-    const blind = isBlindActive();
-    const lines = [
-      `## Model Arena — Prompt Benchmark`,
-      `> ${state.currentPrompt}`,
-      ``,
-      `| Rank | Model | Speed | Cost | Pick |`,
-      `|---:|---|---:|---:|:---:|`
-    ];
-    sortedResults().forEach((r, i) => {
-      const name = blind ? t("contender", r.aliasLetter) : r.model.name;
-      lines.push(`| ${i + 1} | ${name} | ${r.sec != null ? r.sec.toFixed(2) + "s" : "err"} | ${formatCost(r.cost, r.model.tier === "free")} | ${r.voted ? "👍" : ""} |`);
-    });
-    lines.push(``, `*Tested with Model Arena · Sibling of [AI Kitchen](https://kitchen.voxel3ds.com)*`);
-    navigator.clipboard.writeText(lines.join("\n")).then(() => showToast(t("toastCopied")));
-  }
-
-  function copyPodiumMarkdown(rows) {
-    const pack = getActivePack();
-    const title = pack ? (pack[state.lang] || pack.en).title : "Blind Quiz";
-    const lines = [
-      `## 🏆 Model Arena — Blind Quiz Podium (${title})`,
-      ``,
-      `| Rank | Model | Votes | Avg Speed | Total Cost |`,
-      `|---:|---|---:|---:|---:|`
-    ];
-    rows.forEach((r, i) => {
-      lines.push(`| ${i + 1} | ${r.model.name} | ${r.votes}/${state.quiz.roundsData.length} | ${r.count ? r.avgSec.toFixed(2) + "s" : "—"} | ${formatCost(r.totalCost, r.model.tier === "free")} |`);
-    });
-    lines.push(``, `*Blind-tested with Model Arena · Want them to debate? Try [AI Kitchen](https://kitchen.voxel3ds.com)*`);
-    navigator.clipboard.writeText(lines.join("\n")).then(() => showToast(t("toastCopied")));
-  }
-
-  function downloadPodiumCard(rows) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = 630;
-    const ctx = canvas.getContext("2d");
-
-    ctx.fillStyle = "#120a06";
-    ctx.fillRect(0, 0, 1200, 630);
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(36, 36, 1136, 566);
-    ctx.fillStyle = "#1a1009";
-    ctx.fillRect(28, 28, 1136, 566);
-    ctx.strokeStyle = "#b5651d";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(28, 28, 1136, 566);
-
-    ctx.fillStyle = "#f59e0b";
-    ctx.font = "400 18px 'Press Start 2P', monospace";
-    ctx.fillText("MODEL ARENA :: BLIND QUIZ PODIUM", 64, 92);
-
-    ctx.fillStyle = "#ffe2a6";
-    ctx.font = "400 34px 'VT323', monospace";
-    ctx.fillText("Which AI actually earned the vote?", 64, 144);
-
-    let y = 222;
-    rows.slice(0, 5).forEach((r, i) => {
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(68, y - 32, 1064, 54);
-      ctx.fillStyle = i === 0 ? "#2a180b" : "#0c0704";
-      ctx.fillRect(64, y - 36, 1064, 54);
-      ctx.strokeStyle = i === 0 ? "#f59e0b" : "#5a3c22";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(64, y - 36, 1064, 54);
-
-      ctx.fillStyle = i === 0 ? "#f59e0b" : "#b9a58a";
-      ctx.font = "400 16px 'Press Start 2P', monospace";
-      ctx.fillText(`0${i + 1}`, 82, y - 2);
-
-      ctx.fillStyle = "#ffe2a6";
-      ctx.font = "400 30px 'VT323', monospace";
-      ctx.fillText(r.model.name.slice(0, 34), 152, y);
-
-      ctx.fillStyle = "#78e08f";
-      ctx.font = "400 26px 'VT323', monospace";
-      ctx.fillText(`${r.votes} vote(s)`, 680, y);
-
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillText(r.count ? `${r.avgSec.toFixed(2)}s` : "—", 850, y);
-
-      ctx.fillStyle = "#e9cfa0";
-      ctx.fillText(formatCost(r.totalCost, r.model.tier === "free"), 985, y);
-      y += 68;
-    });
-
-    ctx.fillStyle = "#f59e0b";
-    ctx.font = "400 24px 'VT323', monospace";
-    ctx.fillText("Want these models to debate each other live?  ->  kitchen.voxel3ds.com", 64, 566);
-
-    const a = document.createElement("a");
-    a.download = "model-arena-podium.png";
-    a.href = canvas.toDataURL("image/png");
-    a.click();
-    showToast(t("toastCardSaved"));
-  }
-
-  // ---------- Event Wiring ----------
-  function wireEvents() {
-    el.modeOpenBtn.addEventListener("click", () => setMode("open"));
-    el.modeQuizBtn.addEventListener("click", () => setMode("quiz"));
-
-    el.langToggleBtn.addEventListener("click", () => {
-      state.lang = state.lang === "en" ? "fr" : "en";
-      localStorage.setItem(STORAGE_KEY_LANG, state.lang);
-      applyI18n();
-    });
-
-    el.themeToggleBtn.addEventListener("click", () => {
-      state.theme = state.theme === "dark" ? "light" : "dark";
-      localStorage.setItem(STORAGE_KEY_THEME, state.theme);
-      applyTheme();
-    });
-
-    const toggleKeyDrawer = (open) => {
-      el.keyDrawer.hidden = !open;
-      el.keyToggleBtn.setAttribute("aria-expanded", String(open));
-      if (open) el.keyInput.focus();
-    };
-
-    el.keyToggleBtn.addEventListener("click", () => toggleKeyDrawer(el.keyDrawer.hidden));
-    el.closeDrawerBtn.addEventListener("click", () => toggleKeyDrawer(false));
-    el.demoAddKeyBtn.addEventListener("click", () => toggleKeyDrawer(true));
-
-    el.keyForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = el.keyInput.value.trim();
-      if (!val) return;
-      state.apiKey = val;
-      localStorage.setItem(STORAGE_KEY_API, val);
-      el.keyInput.value = "";
-      updateKeyStatusUI();
-      toggleKeyDrawer(false);
-      showToast(t("toastKeySaved"));
-    });
-
-    el.clearKeyBtn.addEventListener("click", () => {
-      state.apiKey = "";
-      localStorage.removeItem(STORAGE_KEY_API);
-      el.keyInput.value = "";
-      updateKeyStatusUI();
-      showToast(t("toastKeyCleared"));
-    });
-
-    el.customizeLineupBtn.addEventListener("click", () => {
-      const opening = el.lineupDrawer.hidden;
-      el.lineupDrawer.hidden = !opening;
-      el.customizeLineupBtn.setAttribute("aria-expanded", String(opening));
-      updateCustomizeLabel();
-      if (opening) {
-        renderPicker();
-        el.pickerSearch.focus();
+  /* ---- Remote OpenRouter Catalog + Local Ollama Detection ---- */
+  async function loadExternalData() {
+    try {
+      const cfg = await fetch("/api/config").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (cfg) {
+        state.hasServerKey = Boolean(cfg.hasServerKey);
+        state.ollamaModels = cfg.ollamaModels || [];
+        if (state.ollamaModels.length) {
+          $("presetOllamaBtn").hidden = false;
+          $("filterLocalBtn").hidden = false;
+          state.ollamaModels.forEach((name) => {
+            const id = `ollama/${name}`;
+            if (!state.catalog.some((m) => m.id === id)) {
+              state.catalog.unshift({ id, name: `${name} (Ollama)`, pin: 0, pout: 0, tier: "local" });
+            }
+          });
+        }
+        updateKeyUI();
       }
-    });
+    } catch {}
 
-    el.presetGroup.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-preset]");
-      if (btn) applyPreset(btn.dataset.preset);
-    });
-
-    el.pickerFilters.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-filter]");
-      if (!btn) return;
-      state.pickerFilter = btn.dataset.filter;
-      el.pickerFilters.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === btn));
-      renderPicker();
-    });
-
-    el.pickerSearch.addEventListener("input", () => {
-      state.pickerSearch = el.pickerSearch.value;
-      renderPicker();
-    });
-
-    el.randomPromptBtn.addEventListener("click", () => {
-      const pool = window.ARENA_DATA.randomPrompts[state.lang] || window.ARENA_DATA.randomPrompts.en;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      el.promptInput.value = pick;
-      el.promptInput.focus();
-    });
-
-    el.blindToggle.addEventListener("change", () => { state.blindOpen = el.blindToggle.checked; });
-
-    el.revealBtn.addEventListener("click", () => {
-      state.revealedOpen = true;
-      el.revealBtn.hidden = true;
-      renderResults();
-    });
-
-    el.runPromptBtn.addEventListener("click", () => {
-      const q = el.promptInput.value.trim();
-      if (!q) { el.promptInput.focus(); return; }
-      runBattle(q, { blind: state.blindOpen });
-    });
-
-    el.promptInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        el.runPromptBtn.click();
+    try {
+      const r = await fetch("https://openrouter.ai/api/v1/models");
+      if (r.ok) {
+        const list = (await r.json()).data || [];
+        const existing = new Set(state.catalog.map((m) => m.id));
+        list.forEach((m) => {
+          if (!m.id || existing.has(m.id)) return;
+          const pin = Number((m.pricing && m.pricing.prompt) || 0) * 1e6;
+          const pout = Number((m.pricing && m.pricing.completion) || 0) * 1e6;
+          const tier = pin === 0 && pout === 0 ? "free" : pin < 0.5 ? "budget" : "flagship";
+          state.catalog.push({ id: m.id, name: m.name || m.id.split("/").pop(), pin, pout, tier });
+        });
       }
-    });
+    } catch {}
 
-    el.quizCancelBtn.addEventListener("click", () => {
-      state.quiz = { active: false, packId: null, round: 0, roundsData: [], finished: false };
-      el.quizActiveBar.hidden = true;
-      el.quizSetup.hidden = false;
-      el.resultsSection.hidden = true;
-    });
-
-    el.quizNextBtn.addEventListener("click", () => advanceQuizRound());
-
-    el.sortControls.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-sort]");
-      if (!btn) return;
-      state.sortBy = btn.dataset.sort;
-      el.sortControls.querySelectorAll("[data-sort]").forEach((c) => c.classList.toggle("active", c === btn));
-      renderResults();
-    });
-
-    el.copyMdBtn.addEventListener("click", () => copyCurrentMarkdown());
+    $("catalogCount").textContent = String(state.catalog.length);
+    renderTable();
   }
 
-  // ---------- Init ----------
-  applyPreset("free");
-  applyI18n();
-  wireEvents();
-  loadBackendConfig();
-  loadOpenRouterCatalog();
+  /* ---- Wire Events ---- */
+  $("runPromptBtn").addEventListener("click", () => runArena());
+  $("promptInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); runArena(); }
+  });
+  $("randomPromptBtn").addEventListener("click", () => {
+    const pool = RANDOM_QS[state.lang] || RANDOM_QS.fr;
+    $("promptInput").value = pool[Math.floor(Math.random() * pool.length)];
+    $("promptInput").focus();
+    setStatus("🎲 Question aléatoire insérée — clique Lancer.");
+  });
+
+  $("blindToggle").addEventListener("change", (e) => {
+    state.blind = e.target.checked;
+    state.revealed = false;
+    renderTable();
+  });
+  $("revealBtn").addEventListener("click", () => {
+    state.revealed = true;
+    renderTable();
+  });
+
+  $("addRowBtn").addEventListener("click", () => {
+    const used = new Set(state.lineup.map((e) => e.id));
+    const next = state.catalog.find((m) => !used.has(m.id)) || state.catalog[0];
+    state.lineup.push({ id: next.id, paused: false });
+    renderTable();
+  });
+
+  $("openCatalogBtn").addEventListener("click", () => {
+    const d = $("catalogDrawer");
+    d.hidden = !d.hidden;
+    if (!d.hidden) renderPicker();
+  });
+  $("pickerSearch").addEventListener("input", renderPicker);
+  $("pickerFilters").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-filter]");
+    if (!btn) return;
+    state.filter = btn.dataset.filter;
+    $("pickerFilters").querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === btn));
+    renderPicker();
+  });
+
+  $("presetGroup").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-preset]");
+    if (btn) applyPreset(btn.dataset.preset);
+  });
+
+  $("copyMdBtn").addEventListener("click", () => {
+    const rows = state.lineup
+      .map((e) => ({ m: getModel(e.id), r: state.results[e.id] }))
+      .filter((x) => x.r && x.r.status === "done")
+      .map((x) => `| ${x.m.name} | ${x.r.sec.toFixed(2)}s | ${formatCost(x.r.cost, x.m.tier === "free")} | ${x.r.voted ? "🏆" : ""} |`);
+    const md = `| Modèle | Vitesse | Coût | Vote |\n|---|---|---|---|\n${rows.join("\n")}`;
+    navigator.clipboard.writeText(md).then(() => toast("Tableau Markdown copié !"));
+  });
+
+  $("keyToggleBtn").addEventListener("click", () => {
+    const d = $("keyDrawer");
+    d.hidden = !d.hidden;
+    $("keyToggleBtn").setAttribute("aria-expanded", String(!d.hidden));
+    if (!d.hidden) $("keyInput").value = state.apiKey;
+  });
+  $("closeDrawerBtn").addEventListener("click", () => { $("keyDrawer").hidden = true; });
+  $("keyForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.apiKey = $("keyInput").value.trim();
+    if (state.apiKey) localStorage.setItem("openrouter_api_key", state.apiKey);
+    else localStorage.removeItem("openrouter_api_key");
+    $("keyDrawer").hidden = true;
+    updateKeyUI();
+    toast(state.apiKey ? "Clé OpenRouter enregistrée." : "Retour en Mode Démo.");
+  });
+  $("clearKeyBtn").addEventListener("click", () => {
+    state.apiKey = "";
+    $("keyInput").value = "";
+    localStorage.removeItem("openrouter_api_key");
+    updateKeyUI();
+    toast("Clé effacée — Mode Démo actif.");
+  });
+
+  $("modeOpenBtn").addEventListener("click", () => {
+    state.mode = "open";
+    state.quiz = null;
+    $("modeOpenBtn").classList.add("active");
+    $("modeQuizBtn").classList.remove("active");
+    $("openModeSection").hidden = false;
+    $("quizModeSection").hidden = true;
+    $("podiumPanel").hidden = true;
+    renderTable();
+  });
+  $("modeQuizBtn").addEventListener("click", () => {
+    state.mode = "quiz";
+    $("modeQuizBtn").classList.add("active");
+    $("modeOpenBtn").classList.remove("active");
+    $("openModeSection").hidden = true;
+    $("quizModeSection").hidden = false;
+    $("quizSetup").hidden = false;
+    $("quizActiveBar").hidden = true;
+    renderQuizPacks();
+    renderTable();
+  });
+  $("quizCancelBtn").addEventListener("click", () => {
+    state.quiz = null;
+    $("quizSetup").hidden = false;
+    $("quizActiveBar").hidden = true;
+    $("podiumPanel").hidden = true;
+    renderTable();
+  });
+  $("quizNextBtn").addEventListener("click", () => {
+    if (!state.quiz) return;
+    if (state.quiz.round < state.quiz.pack.qs.length - 1) {
+      state.quiz.round++;
+      runQuizRound();
+    } else {
+      showPodium();
+    }
+  });
+
+  $("langToggleBtn").addEventListener("click", () => {
+    state.lang = state.lang === "fr" ? "en" : "fr";
+    localStorage.setItem("arena_lang", state.lang);
+    $("langToggleBtn").textContent = state.lang === "fr" ? "EN" : "FR";
+    updateKeyUI();
+    renderTable();
+  });
+
+  /* ---- Retro Theme Switcher ---- */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("arena_retro_theme", theme);
+    document.querySelectorAll("[data-set-theme]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.setTheme === theme);
+    });
+  }
+  document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme));
+  });
+  applyTheme(localStorage.getItem("arena_retro_theme") || "arcade");
+
+  /* ---- Init ---- */
+  $("langToggleBtn").textContent = state.lang === "fr" ? "EN" : "FR";
+  updateKeyUI();
+  renderTable();
+  loadExternalData();
 })();
