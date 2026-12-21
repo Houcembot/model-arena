@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="arcade">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,13 +9,32 @@
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
+  <div class="crt-overlay" aria-hidden="true"></div>
   <header class="topbar">
     <div class="topbar-left">
-      <a class="brand" href="#top" id="brandLink">🏟️ Model Arena</a>
+      <a class="brand" href="#top" id="brandLink">
+        <svg width="26" height="26" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="image-rendering: pixelated;" aria-hidden="true">
+          <rect x="4" y="2" width="8" height="2" fill="var(--accent)"/>
+          <rect x="2" y="3" width="2" height="4" fill="var(--accent)"/>
+          <rect x="12" y="3" width="2" height="4" fill="var(--accent)"/>
+          <rect x="4" y="4" width="8" height="4" fill="var(--accent)"/>
+          <rect x="5" y="5" width="2" height="2" fill="#fff" fill-opacity="0.45"/>
+          <rect x="6" y="8" width="4" height="2" fill="var(--accent)"/>
+          <rect x="7" y="10" width="2" height="2" fill="var(--accent)"/>
+          <rect x="4" y="12" width="8" height="2" fill="var(--cyan)"/>
+          <rect x="3" y="14" width="10" height="1" fill="var(--border)"/>
+        </svg>
+        <span>Model Arena</span>
+      </a>
       <span class="sub" data-i18n="headerSub">Question → modèles actifs en direct · prix /1M · coût réel · vitesse</span>
     </div>
 
     <div class="topbar-right">
+      <div class="theme-group" role="group" aria-label="Thème rétro">
+        <button type="button" class="theme-pill active" data-set-theme="arcade">ARCADE CRT</button>
+        <button type="button" class="theme-pill" data-set-theme="phosphor">PHOSPHORE</button>
+        <button type="button" class="theme-pill" data-set-theme="os95">OS 95</button>
+      </div>
       <nav class="mode-switch" aria-label="Mode">
         <button class="mode-btn active" id="modeOpenBtn" data-mode="open" data-i18n="modeOpen">Arena</button>
         <button class="mode-btn" id="modeQuizBtn" data-mode="quiz" data-i18n="modeQuiz">Blind Quiz</button>
@@ -51,12 +70,18 @@
     <!-- MODE 1: Open Prompt (v1-local clean 1-line bar) -->
     <section id="openModeSection">
       <div class="qbar">
-        <input class="q" id="promptInput" placeholder="Ta question… puis Entrée ou Lancer" autocomplete="off" aria-label="Question">
+        <div class="q-wrap">
+          <span class="q-prefix" aria-hidden="true">&gt;</span>
+          <input class="q" id="promptInput" placeholder="Ta question… puis Entrée ou Lancer" autocomplete="off" aria-label="Question">
+        </div>
         <button type="button" class="btn-primary" id="runPromptBtn" data-i18n="runArena">Lancer</button>
         <button type="button" class="btn-rnd" id="randomPromptBtn" title="Insérer une question aléatoire" data-i18n="randomBtn">🎲 Random</button>
       </div>
       <div class="toolbar-row">
-        <div class="status" id="statusLine">Prêt.</div>
+        <div class="status-wrap">
+          <span id="globalLed" class="status-led"></span>
+          <div class="status" id="statusLine">Prêt.</div>
+        </div>
         <div class="toolbar-actions">
           <label class="toggle-label">
             <input type="checkbox" id="blindToggle">

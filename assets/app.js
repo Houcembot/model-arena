@@ -145,7 +145,11 @@
       // 1. Rank
       const rankCell = document.createElement("div");
       rankCell.className = "rank";
-      rankCell.textContent = rankIdx ? (medals[rankIdx] || `#${rankIdx}`) : "—";
+      if (!rankIdx) rankCell.textContent = "—";
+      else if (rankIdx === 1) rankCell.innerHTML = `<span class="rank-badge r1">🏆 #1</span>`;
+      else if (rankIdx === 2) rankCell.innerHTML = `<span class="rank-badge r2">🥈 #2</span>`;
+      else if (rankIdx === 3) rankCell.innerHTML = `<span class="rank-badge r3">🥉 #3</span>`;
+      else rankCell.innerHTML = `<span class="rank-badge ro">#${rankIdx}</span>`;
 
       // 2. Model selector (▶ + <select> + ✕)
       const mh = document.createElement("div");
@@ -224,7 +228,11 @@
       // 5. Speed
       const tmCell = document.createElement("div");
       tmCell.className = "tm";
-      tmCell.textContent = r && r.sec != null ? `${r.sec.toFixed(2)}s` : "—";
+      if (r && r.status === "pending") {
+        tmCell.innerHTML = `…<span class="vu-meter active"><span class="vu-bar"></span><span class="vu-bar"></span><span class="vu-bar"></span></span>`;
+      } else {
+        tmCell.textContent = r && r.sec != null ? `${r.sec.toFixed(2)}s` : "—";
+      }
 
       // 6. Response + Trophies + Vote
       const respCol = document.createElement("div");
@@ -236,7 +244,7 @@
         resp.textContent = state.lang === "fr" ? "Tape une question pour lancer." : "Type a question to launch.";
       } else if (r.status === "pending") {
         resp.className = "resp pending";
-        resp.textContent = state.lang === "fr" ? "Réflexion en cours…" : "Thinking…";
+        resp.innerHTML = `${state.lang === "fr" ? "Réflexion en cours" : "Thinking"}<span class="retro-cursor"></span>`;
       } else if (r.status === "error") {
         resp.className = "resp error";
         resp.textContent = r.error;
@@ -371,6 +379,7 @@
     state.results = {};
     active.forEach((e) => { state.results[e.id] = { status: "pending" }; });
     $("runPromptBtn").disabled = true;
+    if ($("globalLed")) $("globalLed").classList.add("running");
     setStatus(`Envoi à ${active.length} modèles…`);
     renderTable();
 
@@ -391,6 +400,7 @@
 
     state.running = false;
     $("runPromptBtn").disabled = false;
+    if ($("globalLed")) $("globalLed").classList.remove("running");
   }
 
   /* ---- Catalog Picker ---- */
@@ -684,6 +694,19 @@
     updateKeyUI();
     renderTable();
   });
+
+  /* ---- Retro Theme Switcher ---- */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("arena_retro_theme", theme);
+    document.querySelectorAll("[data-set-theme]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.setTheme === theme);
+    });
+  }
+  document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme));
+  });
+  applyTheme(localStorage.getItem("arena_retro_theme") || "arcade");
 
   /* ---- Init ---- */
   $("langToggleBtn").textContent = state.lang === "fr" ? "EN" : "FR";
