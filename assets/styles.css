@@ -564,24 +564,28 @@ select.sel:focus { border-color: var(--accent); box-shadow: var(--crt-glow); }
 
 .rank-badge {
   font-family: var(--font-pixel);
-  font-size: 0.76rem;
-  padding: 6px 8px;
-  border-radius: var(--radius);
+  font-size: 0.78rem;
+  padding: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   white-space: nowrap;
 }
 
 .rank-badge .cup {
-  font-size: 1.35rem;
+  font-size: 3.2rem;
   line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.45));
 }
 
-.rank-badge.r1 { background: #ffcc00; color: #090b10; box-shadow: 0 0 14px rgba(255, 204, 0, 0.55); }
-.rank-badge.r2 { background: #cbd5e1; color: #0f172a; }
-.rank-badge.r3 { background: #d97706; color: #ffffff; }
-.rank-badge.ro { border: 1px solid var(--border); color: var(--muted); }
+.rank-badge.r1 { color: #ffcc00; }
+.rank-badge.r2 { color: #cbd5e1; }
+.rank-badge.r3 { color: #f59e0b; }
+.rank-badge.ro { color: var(--muted); }
 
 /* Mini retro LED progress bar next to / under the trophy */
 .mini-led-track {
