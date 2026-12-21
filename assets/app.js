@@ -112,9 +112,15 @@
     $("statusLine").textContent = msg;
   }
 
-  /* ---- Render 6-column v1-local Table ---- */
+  /* ---- Render 6-column v1-local Table with Real-Time FLIP Reordering ---- */
   function renderTable() {
     const grid = $("arenaGrid");
+    // 1. FLIP: record current vertical positions before reordering
+    const prevTops = new Map();
+    grid.querySelectorAll(".row[data-mid]").forEach((el) => {
+      prevTops.set(el.dataset.mid, el.getBoundingClientRect().top);
+    });
+
     grid.innerHTML = "";
     const blind = isBlindActive();
 
@@ -128,28 +134,55 @@
       ? [...doneIds].sort((a, b) => (state.results[a].cost ?? 999) - (state.results[b].cost ?? 999))[0]
       : null;
 
-    const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
+    // Sort lineup display order in real time: finished (by speed) -> pending -> idle/paused
+    const hasAnyResult = Object.keys(state.results).length > 0;
+    const orderedEntries = state.lineup.map((entry, idx) => ({ entry, idx }));
+    if (hasAnyResult) {
+      orderedEntries.sort((a, b) => {
+        const ra = state.results[a.entry.id];
+        const rb = state.results[b.entry.id];
+        const sa = ra ? (ra.status === "done" ? 0 : ra.status === "pending" ? 1 : 2) : 3;
+        const sb = rb ? (rb.status === "done" ? 0 : rb.status === "pending" ? 1 : 2) : 3;
+        if (sa !== sb) return sa - sb;
+        if (sa === 0) return (ra.sec ?? 999) - (rb.sec ?? 999);
+        return a.idx - b.idx;
+      });
+    }
 
-    state.lineup.forEach((entry, idx) => {
+    orderedEntries.forEach(({ entry, idx }) => {
       const m = getModel(entry.id);
       const r = state.results[entry.id];
       const rankIdx = r && r.status === "done" ? bySpeed.indexOf(entry.id) + 1 : 0;
 
       const row = document.createElement("div");
+      row.dataset.mid = entry.id;
       row.className =
         "row" +
         (entry.paused ? " paused" : "") +
         (rankIdx === 1 ? " rank-1" : "") +
         (r && r.voted ? " voted" : "");
 
-      // 1. Rank
+      // 1. Rank (bigger trophy + mini LED progress bar)
       const rankCell = document.createElement("div");
       rankCell.className = "rank";
-      if (!rankIdx) rankCell.textContent = "—";
-      else if (rankIdx === 1) rankCell.innerHTML = `<span class="rank-badge r1">🏆 #1</span>`;
-      else if (rankIdx === 2) rankCell.innerHTML = `<span class="rank-badge r2">🥈 #2</span>`;
-      else if (rankIdx === 3) rankCell.innerHTML = `<span class="rank-badge r3">🥉 #3</span>`;
-      else rankCell.innerHTML = `<span class="rank-badge ro">#${rankIdx}</span>`;
+      let badgeHtml = "—";
+      if (rankIdx === 1) badgeHtml = `<span class="rank-badge r1"><span class="cup">🏆</span>#1</span>`;
+      else if (rankIdx === 2) badgeHtml = `<span class="rank-badge r2"><span class="cup">🥈</span>#2</span>`;
+      else if (rankIdx === 3) badgeHtml = `<span class="rank-badge r3"><span class="cup">🥉</span>#3</span>`;
+      else if (rankIdx > 3) badgeHtml = `<span class="rank-badge ro">#${rankIdx}</span>`;
+      else if (r && r.status === "pending") badgeHtml = `<span class="rank-badge ro"><span class="cup">⏳</span></span>`;
+
+      let ledHtml = "";
+      if (r && (r.status === "pending" || r.status === "done")) {
+        const isPending = r.status === "pending";
+        const segs = Array.from({ length: 8 }, (_, i) => {
+          if (isPending) return `<span class="mini-led-seg"></span>`;
+          const cls = i < 3 ? "lit-low" : i < 6 ? "lit-mid" : "lit-high";
+          return `<span class="mini-led-seg ${cls}"></span>`;
+        }).join("");
+        ledHtml = `<div class="mini-led-track ${isPending ? "is-active" : ""}" aria-hidden="true">${segs}</div>`;
+      }
+      rankCell.innerHTML = `${badgeHtml}${ledHtml}`;
 
       // 2. Model selector (▶ + <select> + ✕)
       const mh = document.createElement("div");
@@ -299,6 +332,24 @@
       row.append(rankCell, mh, priceCell, costCell, tmCell, respCol);
       grid.appendChild(row);
     });
+
+    // 2. FLIP: smoothly animate rows gliding to their new vertical positions
+    if (prevTops.size) {
+      grid.querySelectorAll(".row[data-mid]").forEach((el) => {
+        const oldTop = prevTops.get(el.dataset.mid);
+        if (oldTop == null) return;
+        const delta = oldTop - el.getBoundingClientRect().top;
+        if (Math.abs(delta) < 1) return;
+        el.style.transition = "none";
+        el.style.transform = `translateY(${delta}px)`;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+            el.style.transform = "";
+          });
+        });
+      });
+    }
 
     $("copyMdBtn").hidden = doneIds.length === 0;
     $("revealBtn").hidden = !isBlindActive() || doneIds.length === 0;

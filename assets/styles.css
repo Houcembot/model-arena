@@ -437,7 +437,7 @@ input.q:focus {
 /* 6-column comparison table (exact v1-local positions, retro pixel styling) */
 .head, .row {
   display: grid;
-  grid-template-columns: 76px 260px 135px 88px 92px 1fr;
+  grid-template-columns: 104px 260px 135px 88px 92px 1fr;
   gap: 1rem;
   align-items: start;
 }
@@ -550,22 +550,76 @@ select.sel:focus { border-color: var(--accent); box-shadow: var(--crt-glow); }
 .cost { color: var(--cyan); font-family: var(--font-vt); font-size: 1.25rem; padding-top: 0.3rem; white-space: nowrap; }
 .cost.zero { color: var(--ok); }
 .tm { color: var(--accent); font-family: var(--font-vt); font-size: 1.25rem; padding-top: 0.3rem; white-space: nowrap; }
-.rank { padding-top: 0.35rem; text-align: center; font-family: var(--font-vt); font-size: 1.4rem; color: var(--accent); }
+.rank {
+  padding-top: 0.2rem;
+  text-align: center;
+  font-family: var(--font-vt);
+  font-size: 1.5rem;
+  color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
 
 .rank-badge {
   font-family: var(--font-pixel);
-  font-size: 0.62rem;
-  padding: 4px 6px;
+  font-size: 0.76rem;
+  padding: 6px 8px;
   border-radius: var(--radius);
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  white-space: nowrap;
 }
 
-.rank-badge.r1 { background: #ffcc00; color: #090b10; box-shadow: 0 0 10px rgba(255, 204, 0, 0.45); }
+.rank-badge .cup {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.rank-badge.r1 { background: #ffcc00; color: #090b10; box-shadow: 0 0 14px rgba(255, 204, 0, 0.55); }
 .rank-badge.r2 { background: #cbd5e1; color: #0f172a; }
 .rank-badge.r3 { background: #d97706; color: #ffffff; }
 .rank-badge.ro { border: 1px solid var(--border); color: var(--muted); }
+
+/* Mini retro LED progress bar next to / under the trophy */
+.mini-led-track {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  padding: 3px;
+  background: var(--input-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.mini-led-seg {
+  height: 7px;
+  background: var(--seg-off);
+  border-radius: 1px;
+}
+
+.mini-led-seg.lit-low { background: var(--seg-low); box-shadow: 0 0 4px var(--seg-low); }
+.mini-led-seg.lit-mid { background: var(--seg-mid); box-shadow: 0 0 4px var(--seg-mid); }
+.mini-led-seg.lit-high { background: var(--seg-high); box-shadow: 0 0 6px var(--seg-high); }
+
+.mini-led-track.is-active .mini-led-seg {
+  animation: ledSweep 0.9s steps(2) infinite;
+}
+.mini-led-track.is-active .mini-led-seg:nth-child(2) { animation-delay: 0.1s; }
+.mini-led-track.is-active .mini-led-seg:nth-child(3) { animation-delay: 0.2s; }
+.mini-led-track.is-active .mini-led-seg:nth-child(4) { animation-delay: 0.3s; }
+.mini-led-track.is-active .mini-led-seg:nth-child(5) { animation-delay: 0.4s; }
+.mini-led-track.is-active .mini-led-seg:nth-child(6) { animation-delay: 0.5s; }
+.mini-led-track.is-active .mini-led-seg:nth-child(7) { animation-delay: 0.6s; }
+.mini-led-track.is-active .mini-led-seg:nth-child(8) { animation-delay: 0.7s; }
+
+@keyframes ledSweep {
+  0%, 100% { background: var(--seg-off); box-shadow: none; }
+  50% { background: var(--seg-low); box-shadow: 0 0 5px var(--seg-low); }
+}
 
 /* Mini VU-meter */
 .vu-meter {
