@@ -551,7 +551,7 @@ select.sel:focus { border-color: var(--accent); box-shadow: var(--crt-glow); }
 .cost.zero { color: var(--ok); }
 .tm { color: var(--accent); font-family: var(--font-vt); font-size: 1.25rem; padding-top: 0.3rem; white-space: nowrap; }
 .rank {
-  padding-top: 0.2rem;
+  padding-top: 0.1rem;
   text-align: center;
   font-family: var(--font-vt);
   font-size: 1.5rem;
@@ -559,7 +559,7 @@ select.sel:focus { border-color: var(--accent); box-shadow: var(--crt-glow); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .rank-badge {
@@ -572,7 +572,6 @@ select.sel:focus { border-color: var(--accent); box-shadow: var(--crt-glow); }
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
   white-space: nowrap;
 }
 
@@ -581,19 +580,13 @@ select.sel:focus { border-color: var(--accent); box-shadow: var(--crt-glow); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3.4rem;
-  height: 3.4rem;
+  width: 52px;
+  height: 52px;
 }
 
 .rank-badge .cup {
-  font-size: 3.2rem;
+  font-size: 2.2rem;
   line-height: 1;
-  width: 3.4rem;
-  height: 3.4rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.45));
 }
 
 .rank-badge .cup-num {
@@ -602,11 +595,11 @@ select.sel:focus { border-color: var(--accent); box-shadow: var(--crt-glow); }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-bottom: 0.72rem;
+  padding-bottom: 14px;
   font-family: var(--font-pixel);
-  font-size: 0.85rem;
-  color: #120a00;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  color: #090b10;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
   pointer-events: none;
 }
 

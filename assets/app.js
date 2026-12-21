@@ -59,6 +59,23 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  function pixelTrophySvg(num, fill, baseFill, glow) {
+    return `<span class="cup-wrap" style="filter:drop-shadow(0 0 8px ${glow});">
+      <svg width="52" height="52" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="image-rendering:pixelated;" aria-hidden="true">
+        <rect x="4" y="1" width="8" height="2" fill="${fill}"/>
+        <rect x="2" y="2" width="2" height="5" fill="${fill}"/>
+        <rect x="12" y="2" width="2" height="5" fill="${fill}"/>
+        <rect x="4" y="3" width="8" height="6" fill="${fill}"/>
+        <rect x="5" y="3" width="2" height="2" fill="#ffffff" fill-opacity="0.35"/>
+        <rect x="6" y="9" width="4" height="2" fill="${fill}"/>
+        <rect x="7" y="11" width="2" height="2" fill="${fill}"/>
+        <rect x="4" y="13" width="8" height="2" fill="${baseFill}"/>
+        <rect x="3" y="15" width="10" height="1" fill="#000000" fill-opacity="0.55"/>
+      </svg>
+      <span class="cup-num">${num}</span>
+    </span>`;
+  }
+
   function playBling() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -189,9 +206,9 @@
       const rankCell = document.createElement("div");
       rankCell.className = "rank";
       let badgeHtml = "—";
-      if (rankIdx === 1) badgeHtml = `<span class="rank-badge r1"><span class="cup-wrap"><span class="cup">🏆</span><span class="cup-num">1</span></span></span>`;
-      else if (rankIdx === 2) badgeHtml = `<span class="rank-badge r2"><span class="cup">🥈</span></span>`;
-      else if (rankIdx === 3) badgeHtml = `<span class="rank-badge r3"><span class="cup">🥉</span></span>`;
+      if (rankIdx === 1) badgeHtml = `<span class="rank-badge r1">${pixelTrophySvg(1, "#ffcc00", "#00f0ff", "rgba(255,204,0,0.5)")}</span>`;
+      else if (rankIdx === 2) badgeHtml = `<span class="rank-badge r2">${pixelTrophySvg(2, "#cbd5e1", "#94a3b8", "rgba(203,213,225,0.35)")}</span>`;
+      else if (rankIdx === 3) badgeHtml = `<span class="rank-badge r3">${pixelTrophySvg(3, "#e07b24", "#b45309", "rgba(224,123,36,0.35)")}</span>`;
       else if (rankIdx > 3) badgeHtml = `<span class="rank-badge ro">#${rankIdx}</span>`;
       else if (r && r.status === "pending") badgeHtml = `<span class="rank-badge ro"><span class="cup">⏳</span></span>`;
 
