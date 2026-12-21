@@ -1,12 +1,12 @@
 /* Model Arena — Retro UI (Arcade CRT / Phosphore / Retro OS 95) on exact v1-local layout */
 @font-face {
   font-family: "Press Start 2P";
-  src: url("fonts/PressStart2P-Regular.woff2") format("woff2");
+  src: url("fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
   font-family: "VT323";
-  src: url("fonts/VT323-Regular.woff2") format("woff2");
+  src: url("fonts/vt323-latin-400-normal.woff2") format("woff2");
   font-display: swap;
 }
 
